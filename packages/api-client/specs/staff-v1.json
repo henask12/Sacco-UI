@@ -3,11 +3,89 @@
   "info": {
     "title": "SACCO Staff API",
     "version": "v1",
-    "description": "PLACEHOLDER until the .NET API exists. Replace by running 'pnpm generate:api' with SACCO_API_URL set; the API serves /openapi/staff-v1.json."
+    "description": "Binding contract for the staff surface (docs/superpowers/specs/2026-12-22-frontend-implementation-design.md §7.4). Written before the .NET API exists; the API must produce this document. Change it deliberately and update the screens in the same change."
   },
-  "paths": {},
+  "paths": {
+    "/api/v1/session": {
+      "get": {
+        "operationId": "getSession",
+        "summary": "Who is signed in, where they work and what they may do",
+        "description": "Identity, tenant and branch come from the access token only. Permissions are resolved on the server for every request (docs/15 §9).",
+        "tags": ["Session"],
+        "responses": {
+          "200": {
+            "description": "The signed-in staff user's context",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SessionContext" } } }
+          },
+          "401": {
+            "description": "Not signed in or the session has expired (code AUTH_SESSION_REQUIRED or AUTH_SESSION_EXPIRED)",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          },
+          "403": {
+            "description": "Signed in but not a staff user of an active tenant (code AUTH_FORBIDDEN or TEN_SUSPENDED)",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+          }
+        }
+      }
+    }
+  },
   "components": {
     "schemas": {
+      "SessionContext": {
+        "type": "object",
+        "required": ["user", "tenant", "branch", "businessDate", "permissions", "amountLimits", "pendingApprovalsCount"],
+        "properties": {
+          "user": { "$ref": "#/components/schemas/SessionUser" },
+          "tenant": { "$ref": "#/components/schemas/Tenant" },
+          "branch": { "$ref": "#/components/schemas/Branch" },
+          "businessDate": { "type": "string", "format": "date", "description": "The tenant's accounting date (ISO, Gregorian)" },
+          "permissions": { "type": "array", "items": { "type": "string" }, "description": "Permission codes such as members.view" },
+          "amountLimits": { "type": "array", "items": { "$ref": "#/components/schemas/AmountLimit" } },
+          "pendingApprovalsCount": { "type": "integer", "minimum": 0, "description": "Changes waiting for this user's approval" }
+        }
+      },
+      "SessionUser": {
+        "type": "object",
+        "required": ["id", "fullName", "roles"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "fullName": { "type": "string" },
+          "fullNameAm": { "type": "string" },
+          "roles": { "type": "array", "items": { "type": "string" }, "description": "Role codes such as TELLER" }
+        }
+      },
+      "Tenant": {
+        "type": "object",
+        "required": ["id", "code", "nameEn", "nameAm", "defaultLanguage", "displayCalendar"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "code": { "type": "string" },
+          "nameEn": { "type": "string" },
+          "nameAm": { "type": "string" },
+          "logoUrl": { "type": "string", "format": "uri" },
+          "primaryColor": { "type": "string", "description": "CSS colour for tenant branding, e.g. oklch(0.46 0.1 162)" },
+          "defaultLanguage": { "type": "string", "enum": ["en", "am"] },
+          "displayCalendar": { "type": "string", "enum": ["ETHIOPIAN", "GREGORIAN"] }
+        }
+      },
+      "Branch": {
+        "type": "object",
+        "required": ["id", "code", "nameEn", "nameAm"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "code": { "type": "string" },
+          "nameEn": { "type": "string" },
+          "nameAm": { "type": "string" }
+        }
+      },
+      "AmountLimit": {
+        "type": "object",
+        "required": ["permission", "maxAmount"],
+        "properties": {
+          "permission": { "type": "string" },
+          "maxAmount": { "type": "string", "pattern": "^-?\\d+\\.\\d{2}$", "description": "ETB amount as a decimal string" }
+        }
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {

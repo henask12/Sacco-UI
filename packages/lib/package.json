@@ -6,7 +6,8 @@
   "sideEffects": false,
   "exports": {
     "./money": "./src/money/index.ts",
-    "./calendar": "./src/calendar/index.ts"
+    "./calendar": "./src/calendar/index.ts",
+    "./permissions": "./src/permissions/index.ts"
   },
   "scripts": {
     "test": "vitest run",
