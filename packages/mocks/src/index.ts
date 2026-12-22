@@ -2,7 +2,7 @@ import { expiredSessionGuard, notImplementedFallback } from "./handlers/guards";
 import { sessionHandler } from "./handlers/session";
 import { createSeed } from "./seed";
 
-export { DEV_EXPIRED_HEADER, DEV_ROLE_HEADER, MOCK_API_ORIGIN } from "./constants";
+export { DEV_EXPIRED_HEADER, DEV_ROLE_HEADER, DEV_SUSPENDED_HEADER, MOCK_API_ORIGIN } from "./constants";
 export { DEV_ROLES, DEV_ROLE_LIMITS, DEV_ROLE_PERMISSIONS, isDevRole, type DevRole } from "./dev-roles";
 export { createSeed, type Seed } from "./seed";
 

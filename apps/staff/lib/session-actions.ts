@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { resolveApiMode } from "./api-mode";
-import { DEV_EXPIRED_COOKIE, DEV_ROLE_COOKIE } from "./dev-cookies";
+import { DEV_EXPIRED_COOKIE, DEV_ROLE_COOKIE, DEV_SUSPENDED_COOKIE } from "./dev-cookies";
 
 /** Signs the user out. Sample-data mode forgets the sample role; Phase 1A ends the IAM session. */
 export async function signOut(locale: string) {
@@ -15,5 +15,6 @@ export async function signOut(locale: string) {
   const jar = await cookies();
   jar.delete(DEV_ROLE_COOKIE);
   jar.delete(DEV_EXPIRED_COOKIE);
+  jar.delete(DEV_SUSPENDED_COOKIE);
   redirect(`/${locale}/dev/sign-in`);
 }

@@ -18,8 +18,8 @@ export function UserMenu({ name, roleLabel, locale }: { name: string; roleLabel?
           {initials(name)}
         </span>
         <span className="sr-only flex-col items-start text-left 2xl:not-sr-only 2xl:flex">
-          <span className="max-w-40 truncate text-xs font-semibold">{name}</span>
-          {roleLabel ? <span className="max-w-40 truncate text-xs text-muted-foreground">{roleLabel}</span> : null}
+          <span title={name} className="max-w-40 truncate text-xs font-semibold">{name}</span>
+          {roleLabel ? <span title={roleLabel} className="max-w-40 truncate text-xs text-muted-foreground">{roleLabel}</span> : null}
         </span>
       </Menu.Trigger>
       <Menu.Portal>

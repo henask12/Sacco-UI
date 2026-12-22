@@ -36,6 +36,20 @@ for (const locale of ["en", "am"])
       expect(overflow).toBeLessThanOrEqual(0);
     });
 
+test("on the tablet icon rail, a focused item shows its name next to the icon", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await page.goto("/en");
+  const rail = page.getByRole("complementary").getByRole("navigation");
+  const home = rail.getByRole("link", { name: "Home" });
+  await home.focus();
+  const tip = home.getByTestId("rail-tooltip");
+  await expect(tip).toBeVisible();
+  await expect(tip).toHaveText("Home");
+  const box = await tip.boundingBox();
+  const railBox = await page.getByRole("complementary").boundingBox();
+  expect(box!.x).toBeGreaterThanOrEqual(railBox!.x + railBox!.width - 1);
+});
+
 test("Amharic page shows the Ethiopian business date", async ({ page }) => {
   await page.goto("/am");
   await expect(page.locator("html")).toHaveAttribute("lang", "am");

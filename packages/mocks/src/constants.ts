@@ -7,3 +7,5 @@ export const MOCK_API_ORIGIN = "http://sacco-mock.local";
  */
 export const DEV_ROLE_HEADER = "x-sacco-dev-role";
 export const DEV_EXPIRED_HEADER = "x-sacco-dev-expired";
+/** Sample-data only: makes the session answer 403 TEN_SUSPENDED, as for a suspended SACCO. */
+export const DEV_SUSPENDED_HEADER = "x-sacco-dev-suspended";

@@ -1,9 +1,9 @@
-import { DEV_EXPIRED_HEADER, DEV_ROLE_HEADER, MOCK_API_ORIGIN } from "@sacco/mocks";
+import { DEV_EXPIRED_HEADER, DEV_ROLE_HEADER, DEV_SUSPENDED_HEADER, MOCK_API_ORIGIN } from "@sacco/mocks";
 import { getLocale } from "next-intl/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { resolveApiMode } from "./api-mode";
-import { DEV_EXPIRED_COOKIE, DEV_ROLE_COOKIE } from "./dev-cookies";
+import { DEV_EXPIRED_COOKIE, DEV_ROLE_COOKIE, DEV_SUSPENDED_COOKIE } from "./dev-cookies";
 import { createServerStaffApi } from "./server-api";
 
 /** Where the staff server sends API calls, and the identity it adds. Server-side only. */
@@ -16,6 +16,7 @@ export async function apiConnection(): Promise<{ baseUrl: string; headers: Recor
     const role = jar.get(DEV_ROLE_COOKIE)?.value;
     if (role) headers[DEV_ROLE_HEADER] = role;
     if (jar.get(DEV_EXPIRED_COOKIE)?.value === "1") headers[DEV_EXPIRED_HEADER] = "1";
+    if (jar.get(DEV_SUSPENDED_COOKIE)?.value === "1") headers[DEV_SUSPENDED_HEADER] = "1";
     return { baseUrl: MOCK_API_ORIGIN, headers };
   }
 

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { toGregorian } from "@sacco/lib/calendar";
 import { EthCalendar, EthDatePicker } from "./eth-date-picker";
 
 describe("EthCalendar", () => {
@@ -24,6 +25,28 @@ describe("EthCalendar", () => {
     expect(screen.getByText("Pagume 2015")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Next month" }));
     expect(screen.getByText("Meskerem 2016")).toBeInTheDocument();
+  });
+
+  it("jumps straight to another year and month, e.g. a date of birth decades back", () => {
+    const onSelect = vi.fn();
+    render(<EthCalendar value="2026-12-22" onSelect={onSelect} locale="en" />);
+    fireEvent.change(screen.getByRole("combobox", { name: "Year" }), { target: { value: "1975" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Month" }), { target: { value: "1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Meskerem 1, 1975" }));
+    expect(onSelect).toHaveBeenCalledWith(toGregorian({ year: 1975, month: 1, day: 1 }));
+  });
+
+  it("offers only the years between min and max", () => {
+    render(<EthCalendar value="2026-12-22" onSelect={() => {}} locale="en" min="2020-01-01" max="2027-01-01" />);
+    const years = Array.from((screen.getByRole("combobox", { name: "Year" }) as HTMLSelectElement).options).map((o) => o.value);
+    expect(years).toEqual(["2012", "2013", "2014", "2015", "2016", "2017", "2018", "2019"]);
+  });
+
+  it("keeps the month and year selects in step with the month arrows", () => {
+    render(<EthCalendar value="2027-09-10" onSelect={() => {}} locale="en" />);
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+    expect(screen.getByRole("combobox", { name: "Year" })).toHaveValue("2020");
+    expect(screen.getByRole("combobox", { name: "Month" })).toHaveValue("1");
   });
 
   it("shows Amharic month and weekday names", () => {

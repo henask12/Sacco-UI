@@ -8,13 +8,20 @@ import { cn } from "../../lib/utils";
 /**
  * Server-driven table state (docs/13 §5): sorting, paging and filtering happen on the API.
  * sort is a field name, prefixed with "-" for descending ("-balance").
+ * Admin tables use page (from 1) with totalCount; feeds use cursor (docs/13 §6).
  */
 export interface TableState {
   sort?: string;
   pageSize: number;
+  page?: number;
   cursor?: string;
   filters: Record<string, string>;
 }
+
+/** How the API pages this table: by page number with a total (admin tables), or by cursor (feeds). */
+export type DataTablePaging =
+  | { mode: "page"; totalCount: number }
+  | { mode: "cursor"; nextCursor?: string; previousCursor?: string };
 
 /** A column as screens describe it; DataTable maps it onto TanStack Table. */
 export interface DataTableColumn<T extends RowData> {
@@ -33,17 +40,15 @@ export interface DataTableProps<T extends RowData> {
   getRowId(row: T): string;
   state: TableState;
   onStateChange(state: TableState): void;
-  /** Cursor of the next page from the API, if there is one. */
-  nextCursor?: string;
-  /** Cursor of the previous page, if the screen keeps one. */
-  previousCursor?: string;
+  /** Defaults to cursor paging with no further pages. */
+  paging?: DataTablePaging;
   /** Shown when there are no rows and nothing is loading. */
   empty: ReactNode;
   loading?: boolean;
   /** Left side of the paging bar, e.g. "Showing 1 to 25 of 1,284". */
   summary?: ReactNode;
   onRowClick?(row: T): void;
-  labels?: { previous: string; next: string };
+  labels?: { previous: string; next: string; pageOf?(page: number, pages: number): string };
   caption?: string;
 }
 
@@ -60,8 +65,7 @@ export function DataTable<T extends RowData>({
   getRowId,
   state,
   onStateChange,
-  nextCursor,
-  previousCursor,
+  paging = { mode: "cursor" },
   empty,
   loading = false,
   summary,
@@ -75,6 +79,20 @@ export function DataTable<T extends RowData>({
   }, [columns]);
   const table = useTable({ features, columns: tanstackColumns, data: rows, getRowId: (row: T) => getRowId(row) });
   const byId = useMemo(() => new Map(columns.map((c) => [c.id, c])), [columns]);
+
+  const page = state.page ?? 1;
+  const pages = paging.mode === "page" ? Math.max(1, Math.ceil(paging.totalCount / state.pageSize)) : 0;
+  const pager =
+    paging.mode === "page"
+      ? {
+          previous: page > 1 ? () => onStateChange({ ...state, page: page - 1 }) : undefined,
+          next: page < pages ? () => onStateChange({ ...state, page: page + 1 }) : undefined,
+        }
+      : {
+          previous: paging.previousCursor ? () => onStateChange({ ...state, cursor: paging.previousCursor }) : undefined,
+          next: paging.nextCursor ? () => onStateChange({ ...state, cursor: paging.nextCursor }) : undefined,
+        };
+  const pageOf = labels.pageOf ?? ((p: number, n: number) => `Page ${p} of ${n}`);
 
   return (
     <div data-slot="data-table" className="flex w-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card">
@@ -98,7 +116,9 @@ export function DataTable<T extends RowData>({
                       {column.sortable ? (
                         <button
                           type="button"
-                          onClick={() => onStateChange({ ...state, cursor: undefined, sort: nextSort(state.sort, column.id) })}
+                          onClick={() =>
+                            onStateChange({ ...state, cursor: undefined, ...(paging.mode === "page" ? { page: 1 } : {}), sort: nextSort(state.sort, column.id) })
+                          }
                           className={cn("inline-flex items-center gap-1 hover:text-foreground", column.align === "right" && "flex-row-reverse")}
                         >
                           {column.header}
@@ -147,18 +167,19 @@ export function DataTable<T extends RowData>({
       <div className="flex w-full items-center justify-between gap-3 border-t border-border px-3 py-2">
         <span className="text-sm text-muted-foreground">{summary}</span>
         <div className="flex items-center gap-2">
+          {paging.mode === "page" ? <span className="whitespace-nowrap text-sm text-muted-foreground">{pageOf(page, pages)}</span> : null}
           <button
             type="button"
-            disabled={!previousCursor}
-            onClick={() => onStateChange({ ...state, cursor: previousCursor })}
+            disabled={!pager.previous}
+            onClick={pager.previous}
             className="h-8 rounded-lg border border-border bg-card px-3 text-sm font-semibold hover:bg-muted disabled:pointer-events-none disabled:opacity-50"
           >
             {labels.previous}
           </button>
           <button
             type="button"
-            disabled={!nextCursor}
-            onClick={() => onStateChange({ ...state, cursor: nextCursor })}
+            disabled={!pager.next}
+            onClick={pager.next}
             className="h-8 rounded-lg border border-border bg-card px-3 text-sm font-semibold hover:bg-muted disabled:pointer-events-none disabled:opacity-50"
           >
             {labels.next}

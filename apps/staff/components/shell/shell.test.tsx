@@ -110,3 +110,15 @@ describe("AppShell", () => {
     expect(screen.getByRole("link", { name: "Skip to content" })).toHaveAttribute("href", "#content");
   });
 });
+
+describe("names that may be cut off keep their full text", () => {
+  it("puts the full tenant, branch, user and role names in title attributes", () => {
+    const long = { ...session, tenant: { ...session.tenant, nameEn: "Addis Ababa Teachers and Education Workers Savings and Credit Cooperative" } };
+    render(withIntl("en", <AppShell session={long} locale="en" calendar="ethiopian" sampleData={false}>x</AppShell>));
+    expect(screen.getAllByTitle("Addis Ababa Teachers and Education Workers Savings and Credit Cooperative").length).toBeGreaterThan(0);
+    expect(screen.getByTitle("Bole branch")).toBeInTheDocument();
+    expect(screen.getByTitle("Meron Hailu Tsegaye")).toBeInTheDocument();
+    expect(screen.getByTitle("Manager")).toBeInTheDocument();
+  });
+});
+

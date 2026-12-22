@@ -103,11 +103,11 @@ const columns: DataTableColumn<Row>[] = [
 
 export const MembersTable: Story = {
   render: function Render() {
-    const [state, setState] = useState<TableState>({ pageSize: 25, filters: {} });
+    const [state, setState] = useState<TableState>({ pageSize: 25, page: 1, filters: {} });
     return (
       <div className="flex flex-col gap-4">
         <PageHeader title="Members" description="1,284 members in Bole branch" />
-        <DataTable columns={columns} rows={rows} getRowId={(r) => r.id} state={state} onStateChange={setState} nextCursor="page-2" summary="Showing 1 to 3 of 1,284" empty={<EmptyState title="No members match these filters" />} />
+        <DataTable columns={columns} rows={rows} getRowId={(r) => r.id} state={state} onStateChange={setState} paging={{ mode: "page", totalCount: 1284 }} summary="Showing 1 to 3 of 1,284" empty={<EmptyState title="No members match these filters" />} />
         <span className="text-xs text-muted-foreground">State sent to the API: {JSON.stringify(state)}</span>
       </div>
     );

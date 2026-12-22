@@ -6,6 +6,7 @@
 export const MOCK_API_ORIGIN = "";
 export const DEV_ROLE_HEADER = "x-sacco-dev-role";
 export const DEV_EXPIRED_HEADER = "x-sacco-dev-expired";
+export const DEV_SUSPENDED_HEADER = "x-sacco-dev-suspended";
 export const DEV_ROLES: readonly string[] = [];
 
 export function isDevRole(): boolean {

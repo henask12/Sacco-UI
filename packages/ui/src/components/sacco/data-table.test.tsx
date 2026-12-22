@@ -44,7 +44,7 @@ describe("DataTable", () => {
   it("asks for the next page with the server's cursor", () => {
     const onStateChange = vi.fn();
     render(
-      <DataTable columns={columns} rows={rows} getRowId={(m) => m.id} state={state} onStateChange={onStateChange} nextCursor="def" empty="Nothing" />,
+      <DataTable columns={columns} rows={rows} getRowId={(m) => m.id} state={state} onStateChange={onStateChange} paging={{ mode: "cursor", nextCursor: "def" }} empty="Nothing" />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(onStateChange).toHaveBeenLastCalledWith({ ...state, cursor: "def" });
@@ -60,5 +60,47 @@ describe("DataTable", () => {
     render(<DataTable columns={columns} rows={[]} loading getRowId={(m) => m.id} state={state} onStateChange={() => {}} empty="Nothing" />);
     expect(screen.getByRole("table")).toHaveAttribute("aria-busy", "true");
     expect(screen.queryByText("Nothing")).toBeNull();
+  });
+
+  describe("admin tables page by number (docs/13: page/pageSize with totalCount)", () => {
+    const paged: TableState = { pageSize: 25, page: 1, filters: { status: "ACTIVE" } };
+
+    it("asks for page 2, cannot go before page 1 and says where the user is", () => {
+      const onStateChange = vi.fn();
+      render(
+        <DataTable columns={columns} rows={rows} getRowId={(m) => m.id} state={paged} onStateChange={onStateChange} paging={{ mode: "page", totalCount: 60 }} empty="Nothing" />,
+      );
+      expect(screen.getByText("Page 1 of 3")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
+      fireEvent.click(screen.getByRole("button", { name: "Next" }));
+      expect(onStateChange).toHaveBeenLastCalledWith({ ...paged, page: 2 });
+    });
+
+    it("has no next page on the last page", () => {
+      const onStateChange = vi.fn();
+      render(
+        <DataTable columns={columns} rows={rows} getRowId={(m) => m.id} state={{ ...paged, page: 3 }} onStateChange={onStateChange} paging={{ mode: "page", totalCount: 60 }} empty="Nothing" />,
+      );
+      expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
+      fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+      expect(onStateChange).toHaveBeenLastCalledWith({ ...paged, page: 2 });
+    });
+
+    it("goes back to page 1 when the sort changes", () => {
+      const onStateChange = vi.fn();
+      render(
+        <DataTable columns={columns} rows={rows} getRowId={(m) => m.id} state={{ ...paged, page: 3 }} onStateChange={onStateChange} paging={{ mode: "page", totalCount: 60 }} empty="Nothing" />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Name" }));
+      expect(onStateChange).toHaveBeenLastCalledWith(expect.objectContaining({ sort: "name", page: 1 }));
+    });
+
+    it("shows Page 1 of 1 for an empty result", () => {
+      render(
+        <DataTable columns={columns} rows={[]} getRowId={(m) => m.id} state={paged} onStateChange={() => {}} paging={{ mode: "page", totalCount: 0 }} empty="Nothing" />,
+      );
+      expect(screen.getByText("Page 1 of 1")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
+    });
   });
 });

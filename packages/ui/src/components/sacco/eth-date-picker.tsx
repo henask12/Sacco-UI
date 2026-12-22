@@ -27,11 +27,22 @@ export interface EthCalendarProps {
   /** Earliest and latest selectable dates (Gregorian ISO). */
   min?: string;
   max?: string;
-  labels?: { previousMonth: string; nextMonth: string };
+  labels?: { previousMonth: string; nextMonth: string; month: string; year: string };
 }
 
+/** Years the year select offers: from min to max when given, otherwise 100 years either side of today. */
+function yearRange(shownYear: number, min?: string, max?: string): number[] {
+  const today = toEthiopian(todayIsoEat()).year;
+  const from = Math.min(min ? toEthiopian(min).year : today - 100, shownYear);
+  const to = Math.max(max ? toEthiopian(max).year : today + 100, shownYear);
+  return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+}
+
+const SELECT_CLASSES =
+  "h-8 rounded-md border border-input bg-card px-2 text-sm font-semibold focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30";
+
 /** 13-month Ethiopian calendar grid; each day also shows its Gregorian day underneath. */
-export function EthCalendar({ value, onSelect, locale, min, max, labels = { previousMonth: "Previous month", nextMonth: "Next month" } }: EthCalendarProps) {
+export function EthCalendar({ value, onSelect, locale, min, max, labels = { previousMonth: "Previous month", nextMonth: "Next month", month: "Month", year: "Year" } }: EthCalendarProps) {
   const start = toEthiopian(value ?? todayIsoEat());
   const [shown, setShown] = useState({ year: start.year, month: start.month });
   const days = ethiopianMonthGrid(shown.year, shown.month);
@@ -46,8 +57,26 @@ export function EthCalendar({ value, onSelect, locale, min, max, labels = { prev
         <button type="button" aria-label={labels.previousMonth} onClick={() => setShown(addEthiopianMonths(shown, -1))} className="flex size-8 items-center justify-center rounded-md hover:bg-muted">
           <ChevronLeft aria-hidden className="size-4" />
         </button>
-        <div className="flex flex-col items-center" aria-live="polite">
-          <span className="text-sm font-semibold">{title}</span>
+        <div className="flex flex-col items-center gap-1">
+          <span className="sr-only" aria-live="polite">
+            {title}
+          </span>
+          <div className="flex items-center gap-1">
+            <select aria-label={labels.month} value={shown.month} onChange={(e) => setShown({ ...shown, month: Number(e.target.value) })} className={SELECT_CLASSES}>
+              {ETHIOPIAN_MONTHS[locale].map((name, i) => (
+                <option key={name} value={i + 1}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            <select aria-label={labels.year} value={shown.year} onChange={(e) => setShown({ ...shown, year: Number(e.target.value) })} className={SELECT_CLASSES}>
+              {yearRange(shown.year, min, max).map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+          </div>
           <span className="text-xs text-muted-foreground">
             {gregorianRange(first.iso) === gregorianRange(last.iso) ? gregorianRange(first.iso) : `${gregorianRange(first.iso)} – ${gregorianRange(last.iso)}`}
           </span>

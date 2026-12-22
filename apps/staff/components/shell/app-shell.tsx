@@ -38,7 +38,7 @@ export function AppShell({ session, locale, calendar, sampleData, children }: Ap
         {tenantInitials}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-sm font-semibold text-sidebar-foreground">{tenantName}</span>
+        <span title={tenantName} className="truncate text-sm font-semibold text-sidebar-foreground">{tenantName}</span>
         <span className="text-xs text-muted-foreground">{t("shell.staff")}</span>
       </span>
     </span>
@@ -57,7 +57,7 @@ export function AppShell({ session, locale, calendar, sampleData, children }: Ap
       </a>
       <aside className="sticky top-0 hidden h-dvh w-16 shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex lg:w-60">
         <div className="flex h-14 shrink-0 items-center border-b border-sidebar-border px-4 max-lg:justify-center max-lg:px-0 [&_span.flex-col]:max-lg:hidden">{tenantMark}</div>
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 lg:overflow-y-auto">
           <SidebarNav permissions={session.permissions} collapsible />
         </div>
       </aside>
@@ -67,7 +67,7 @@ export function AppShell({ session, locale, calendar, sampleData, children }: Ap
             <MobileNav permissions={session.permissions} header={tenantMark} switches={switches} />
             <div className="flex min-w-0 items-center gap-2">
               <Building2 aria-hidden className="size-4 shrink-0 text-muted-foreground max-sm:hidden" />
-              <span className="truncate text-sm font-semibold">{t("shell.branch", { name: branchName })}</span>
+              <span title={t("shell.branch", { name: branchName })} className="truncate text-sm font-semibold">{t("shell.branch", { name: branchName })}</span>
             </div>
             <span aria-hidden className="h-6 w-px shrink-0 bg-border max-sm:hidden" />
             <BusinessDate iso={session.businessDate} calendar={calendar} locale={locale} />

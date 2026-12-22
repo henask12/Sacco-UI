@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   DEV_EXPIRED_HEADER,
   DEV_ROLE_HEADER,
+  DEV_SUSPENDED_HEADER,
   DEV_ROLE_PERMISSIONS,
   MOCK_API_ORIGIN,
   createStaffHandlers,
@@ -54,6 +55,12 @@ describe("staff sample data", () => {
       expect(res.status).toBe(401);
       expect((await res.json()).code).toBe("AUTH_SESSION_EXPIRED");
     }
+  });
+
+  it("a suspended SACCO answers 403 TEN_SUSPENDED for the session", async () => {
+    const { error, response } = await api({ [DEV_ROLE_HEADER]: "TELLER", [DEV_SUSPENDED_HEADER]: "1" }).GET("/api/v1/session");
+    expect(response.status).toBe(403);
+    expect(error).toMatchObject({ status: 403, code: "TEN_SUSPENDED" });
   });
 
   it("routes not implemented yet answer 404 MOCK_ROUTE_NOT_IMPLEMENTED", async () => {

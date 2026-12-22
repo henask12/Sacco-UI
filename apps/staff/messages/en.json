@@ -116,5 +116,16 @@
   },
   "common": {
     "language": "Language"
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "description": "This page could not be loaded. Try again. If it keeps happening, tell your system administrator.",
+    "reference": "Reference: {digest}",
+    "retry": "Try again",
+    "notFoundTitle": "Page not found",
+    "notFound": "The page you asked for does not exist or has moved.",
+    "goHome": "Go to home",
+    "noAccessTitle": "You can't use the staff app",
+    "noAccess": "Your account is not a staff account of an active SACCO. If you think this is wrong, contact your system administrator."
   }
 }
