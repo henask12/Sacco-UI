@@ -9,6 +9,7 @@
   "exports": {
     "./globals.css": "./src/styles/globals.css",
     "./lib/utils": "./src/lib/utils.ts",
+    "./sacco/status-codes": "./src/components/sacco/status-codes.ts",
     "./components/*": "./src/components/ui/*.tsx",
     "./sacco/*": "./src/components/sacco/*.tsx"
   },

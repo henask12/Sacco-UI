@@ -1,10 +1,14 @@
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { staffApi } from "./api";
 import { resolveApiMode } from "./api-mode";
 import type { SessionContext } from "./permissions";
 
-/** Loads the signed-in user's context; an unauthenticated or expired session goes to sign-in. */
-export async function getSession(locale: string): Promise<SessionContext> {
+/**
+ * Loads the signed-in user's context; an unauthenticated or expired session goes to sign-in.
+ * Cached per request, so the layout and the page share one API call.
+ */
+export const getSession = cache(async (locale: string): Promise<SessionContext> => {
   const api = await staffApi();
   const { data, error, response } = await api.GET("/api/v1/session");
 
@@ -16,4 +20,4 @@ export async function getSession(locale: string): Promise<SessionContext> {
   }
   if (!data) throw new Error(`Loading the session failed: ${response.status} ${error?.code ?? ""}`.trim());
   return data;
-}
+});

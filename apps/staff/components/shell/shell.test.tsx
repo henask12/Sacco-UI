@@ -1,0 +1,111 @@
+import { render, screen, within } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
+import am from "@/messages/am.json";
+import en from "@/messages/en.json";
+import { NAV_GROUPS } from "@/lib/nav";
+import type { SessionContext } from "@/lib/permissions";
+import { AppShell } from "./app-shell";
+import { BusinessDate } from "./business-date";
+import { SidebarNav } from "./sidebar-nav";
+
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+  usePathname: () => "/",
+  useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }),
+}));
+vi.mock("@/lib/preferences-actions", () => ({ setCalendarPreference: vi.fn() }));
+vi.mock("@/lib/session-actions", () => ({ signOut: vi.fn() }));
+
+const withIntl = (locale: "en" | "am", ui: ReactNode) => (
+  <NextIntlClientProvider locale={locale} messages={locale === "am" ? am : en} timeZone="Africa/Addis_Ababa">
+    {ui}
+  </NextIntlClientProvider>
+);
+
+const session: SessionContext = {
+  user: { id: "00000000-0000-4000-a000-000000000001", fullName: "Meron Hailu Tsegaye", fullNameAm: "ሜሮን ኃይሉ ፀጋዬ", roles: ["MANAGER"] },
+  tenant: { id: "00000000-0000-4000-a000-000000000002", code: "ATS", nameEn: "Addis Teachers SACCO", nameAm: "የአዲስ መምህራን ሳኮ", defaultLanguage: "en", displayCalendar: "ETHIOPIAN" },
+  branch: { id: "00000000-0000-4000-a000-000000000003", code: "BOLE", nameEn: "Bole", nameAm: "ቦሌ" },
+  businessDate: "2026-12-22",
+  permissions: ["members.view", "approvals.view"],
+  amountLimits: [],
+  pendingApprovalsCount: 3,
+};
+
+describe("BusinessDate", () => {
+  it("shows Pagume 6, 2015 for 2023-09-11, Ethiopian first", () => {
+    render(withIntl("en", <BusinessDate iso="2023-09-11" calendar="ethiopian" locale="en" />));
+    const box = screen.getByTestId("business-date");
+    expect(box).toHaveTextContent("Pagume 6, 2015");
+    expect(box.textContent!.indexOf("Pagume")).toBeLessThan(box.textContent!.indexOf("2023"));
+  });
+
+  it("shows the Amharic Ethiopian date", () => {
+    render(withIntl("am", <BusinessDate iso="2023-09-11" calendar="ethiopian" locale="am" />));
+    expect(screen.getByTestId("business-date")).toHaveTextContent("ጳጉሜ 6 ቀን 2015");
+  });
+
+  it("puts the Gregorian date first when the user chose the Gregorian calendar", () => {
+    render(withIntl("en", <BusinessDate iso="2026-12-22" calendar="gregorian" locale="en" />));
+    const text = screen.getByTestId("business-date").textContent!;
+    expect(text.indexOf("2026")).toBeLessThan(text.indexOf("Tahsas"));
+  });
+});
+
+describe("SidebarNav", () => {
+  const allAvailable = NAV_GROUPS.map((g) => ({ ...g, available: true }));
+
+  it("truncates a long Amharic label and keeps the full text available", () => {
+    render(withIntl("am", <SidebarNav groups={allAvailable} permissions={["payroll.view"]} />));
+    const link = screen.getByRole("link", { name: "የደመወዝ ተቀናሽ" });
+    const label = within(link).getByText("የደመወዝ ተቀናሽ");
+    expect(label).toHaveClass("truncate");
+    expect(link).toHaveAttribute("title", "የደመወዝ ተቀናሽ");
+  });
+
+  it("explains an empty navigation for a user with no module permissions", () => {
+    render(withIntl("en", <SidebarNav groups={allAvailable} permissions={[]} />));
+    expect(screen.getByText(/No modules are available for your role yet/)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Members" })).toBeNull();
+  });
+
+  it("shows no explanation while modules the user may use are still being built", () => {
+    render(withIntl("en", <SidebarNav groups={NAV_GROUPS} permissions={["teller.session"]} />));
+    expect(screen.queryByText(/No modules are available/)).toBeNull();
+    expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
+  });
+});
+
+describe("AppShell", () => {
+  it("shows the Sample data banner only in sample-data mode", () => {
+    const { unmount } = render(withIntl("en", <AppShell session={session} locale="en" calendar="ethiopian" sampleData>content</AppShell>));
+    expect(screen.getByText(/These are not real members or transactions/)).toBeInTheDocument();
+    unmount();
+    render(withIntl("en", <AppShell session={session} locale="en" calendar="ethiopian" sampleData={false}>content</AppShell>));
+    expect(screen.queryByText(/These are not real members or transactions/)).toBeNull();
+  });
+
+  it("shows the branch, the business date and the pending approvals count", () => {
+    render(withIntl("en", <AppShell session={session} locale="en" calendar="ethiopian" sampleData={false}>content</AppShell>));
+    expect(screen.getByText("Bole branch")).toBeInTheDocument();
+    expect(screen.getAllByTestId("business-date")[0]).toHaveTextContent("Tahsas 13, 2019");
+    expect(screen.getByLabelText("3 approvals waiting for you")).toHaveTextContent("3");
+  });
+
+  it("hides the approvals count from users who cannot approve", () => {
+    render(withIntl("en", <AppShell session={{ ...session, permissions: ["members.view"] }} locale="en" calendar="ethiopian" sampleData={false}>content</AppShell>));
+    expect(screen.queryByLabelText(/approvals waiting for you/)).toBeNull();
+  });
+
+  it("puts the page content in the main landmark with a skip link", () => {
+    render(withIntl("en", <AppShell session={session} locale="en" calendar="ethiopian" sampleData={false}><p>page body</p></AppShell>));
+    expect(within(screen.getByRole("main")).getByText("page body")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Skip to content" })).toHaveAttribute("href", "#content");
+  });
+});

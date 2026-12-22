@@ -4,23 +4,99 @@
   },
   "nav": {
     "label": "Main navigation",
-    "dashboard": "Dashboard",
+    "home": "Home",
     "members": "Members",
     "savings": "Savings",
     "loans": "Loans",
+    "guarantees": "Guarantees",
     "teller": "Teller",
+    "payroll": "Payroll deductions",
     "accounting": "Accounting",
     "reports": "Reports",
-    "settings": "Settings"
+    "settings": "Settings",
+    "approvals": "Approvals"
   },
   "home": {
-    "title": "Dashboard",
-    "businessDate": "Business date",
-    "sampleAmount": "Sample amount",
+    "title": "Home",
+    "modules": "Your modules",
     "comingSoon": "Modules appear here as each implementation phase is completed."
   },
-  "common": {
-    "language": "Language"
+  "shell": {
+    "branch": "{name} branch",
+    "businessDate": "Business date",
+    "approvals": "Approvals",
+    "approvalsWaiting": "{count} approvals waiting for you",
+    "calendar": "Calendar",
+    "userMenu": "Account",
+    "signOut": "Sign out",
+    "sampleDataTitle": "Sample data.",
+    "sampleData": "These are not real members or transactions.",
+    "noModulesTitle": "No modules yet",
+    "noModules": "No modules are available for your role yet. Ask your system administrator for access.",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "skipToContent": "Skip to content",
+    "staff": "Staff"
+  },
+  "calendar": {
+    "ethiopian": "Ethiopian calendar",
+    "gregorian": "Gregorian calendar",
+    "ethiopianShort": "Ethiopian",
+    "gregorianShort": "Gregorian",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month"
+  },
+  "status": {
+    "tenant": {
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "CLOSED": "Closed"
+    },
+    "product": {
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "RETIRED": "Retired"
+    },
+    "member": {
+      "APPLICANT": "Applicant",
+      "ACTIVE": "Active",
+      "DORMANT": "Dormant",
+      "SUSPENDED": "Suspended",
+      "DECEASED": "Deceased",
+      "EXIT_IN_PROGRESS": "Exit in progress",
+      "EXITED": "Exited"
+    },
+    "loan": {
+      "DRAFT": "Draft",
+      "SUBMITTED": "Submitted",
+      "UNDER_APPRAISAL": "Under appraisal",
+      "PENDING_APPROVAL": "Pending approval",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "ACTIVE": "Active (disbursed)",
+      "IN_ARREARS": "In arrears",
+      "RESTRUCTURED": "Restructured",
+      "CLOSED": "Closed",
+      "WRITTEN_OFF": "Written off"
+    },
+    "guarantorConsent": {
+      "PENDING": "Pending",
+      "ACCEPTED": "Accepted",
+      "DECLINED": "Declined"
+    },
+    "guarantor": {
+      "ACTIVE": "Active",
+      "RELEASED": "Released",
+      "REPLACED": "Replaced",
+      "INVOKED": "Invoked"
+    },
+    "approval": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "RETURNED": "Returned for changes"
+    }
   },
   "role": {
     "TENANT_ADMIN": "Tenant Admin",
@@ -37,5 +113,8 @@
   "devSignIn": {
     "title": "Development sign-in",
     "description": "Choose a role to try the staff app with sample data. This page exists only in sample-data mode."
+  },
+  "common": {
+    "language": "Language"
   }
 }

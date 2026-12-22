@@ -37,9 +37,9 @@ How to review: correct the Amharic column where needed, and add a note in Contex
 | nav.reports | Reports | ሪፖርቶች | Sidebar group (already in use) | draft |
 | nav.settings | Settings | ቅንብሮች | Sidebar group (already in use) | draft |
 | nav.approvals | Approvals | ማጽደቂያዎች | Approval inbox | draft |
-| shell.branch | Branch | ቅርንጫፍ | Top bar | draft |
+| shell.branch | {name} branch | {name} ቅርንጫፍ | Top bar, e.g. "Bole branch" | draft |
 | shell.businessDate | Business date | የሥራ ቀን | Top bar (already in use) | draft |
-| shell.approvalsWaiting | Approvals waiting for you | እርስዎን የሚጠብቁ ማጽደቂያዎች | Top bar count | draft |
+| shell.approvalsWaiting | {count} approvals waiting for you | እርስዎን የሚጠብቁ {count} ማጽደቂያዎች | Top bar count (screen readers) | draft |
 | shell.language | Language | ቋንቋ | Top bar (already in use) | draft |
 | shell.calendar | Calendar | የቀን መቁጠሪያ | Top bar switch | draft |
 | shell.userMenu | Account | መለያ | User menu button | draft |
@@ -215,3 +215,11 @@ How to review: correct the Amharic column where needed, and add a note in Contex
 | field.membersInBranch | {count} members in {branch} branch | በ{branch} ቅርንጫፍ {count} አባላት | List subtitle | draft |
 | devSignIn.title | Development sign-in | የሙከራ መግቢያ | Sample-data mode only | draft |
 | devSignIn.description | Choose a role to try the staff app with sample data. This page exists only in sample-data mode. | በናሙና መረጃ የሠራተኛውን መተግበሪያ ለመሞከር ሚና ይምረጡ። ይህ ገጽ በናሙና መረጃ ሁነታ ብቻ ይገኛል። | Sample-data mode only | draft |
+| shell.noModulesTitle | No modules yet | እስካሁን ክፍል የለም | Empty navigation | draft |
+| shell.closeMenu | Close menu | ማውጫውን ዝጋ | Phone menu | draft |
+| shell.skipToContent | Skip to content | ወደ ዋናው ይዘት ይለፉ | Keyboard users | draft |
+| calendar.ethiopianShort | Ethiopian | ኢትዮጵያ | Calendar switch | draft |
+| calendar.gregorianShort | Gregorian | ግሪጎሪያን | Calendar switch | draft |
+| calendar.previousMonth | Previous month | ያለፈው ወር | Date picker | draft |
+| calendar.nextMonth | Next month | የሚቀጥለው ወር | Date picker | draft |
+| home.modules | Your modules | ክፍሎችዎ | Home page | draft |
