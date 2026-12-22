@@ -1,5 +1,7 @@
 {
-  "app": { "name": "SACCO Back Office" },
+  "app": {
+    "name": "SACCO Back Office"
+  },
   "nav": {
     "label": "Main navigation",
     "dashboard": "Dashboard",
@@ -17,5 +19,23 @@
     "sampleAmount": "Sample amount",
     "comingSoon": "Modules appear here as each implementation phase is completed."
   },
-  "common": { "language": "Language" }
+  "common": {
+    "language": "Language"
+  },
+  "role": {
+    "TENANT_ADMIN": "Tenant Admin",
+    "MANAGER": "Manager",
+    "MASTER_DATA_OFFICER": "Master Data Officer",
+    "LOAN_OFFICER": "Loan Officer",
+    "CREDIT_COMMITTEE": "Credit Committee Member",
+    "TELLER": "Teller / Cashier",
+    "ACCOUNTANT": "Accountant",
+    "AUDITOR": "Auditor",
+    "EMPLOYER_LIAISON": "Employer Liaison",
+    "NO_ACCESS": "No module access"
+  },
+  "devSignIn": {
+    "title": "Development sign-in",
+    "description": "Choose a role to try the staff app with sample data. This page exists only in sample-data mode."
+  }
 }

@@ -6,9 +6,9 @@
 import createClient, { type ClientOptions } from "openapi-fetch";
 import type { paths as MemberPaths } from "./generated/member";
 import type { paths as PlatformPaths } from "./generated/platform";
-import type { paths as StaffPaths } from "./generated/staff";
+import type { components as StaffComponents, paths as StaffPaths } from "./generated/staff";
 
-export type { MemberPaths, PlatformPaths, StaffPaths };
+export type { MemberPaths, PlatformPaths, StaffComponents, StaffPaths };
 
 export interface SaccoClientOptions extends ClientOptions {
   baseUrl: string;

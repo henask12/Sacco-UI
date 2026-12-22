@@ -213,3 +213,5 @@ How to review: correct the Amharic column where needed, and add a note in Contex
 | field.joined | Joined | የተመዘገበበት ቀን | Column | draft |
 | field.name | Name | ስም | Column | draft |
 | field.membersInBranch | {count} members in {branch} branch | በ{branch} ቅርንጫፍ {count} አባላት | List subtitle | draft |
+| devSignIn.title | Development sign-in | የሙከራ መግቢያ | Sample-data mode only | draft |
+| devSignIn.description | Choose a role to try the staff app with sample data. This page exists only in sample-data mode. | በናሙና መረጃ የሠራተኛውን መተግበሪያ ለመሞከር ሚና ይምረጡ። ይህ ገጽ በናሙና መረጃ ሁነታ ብቻ ይገኛል። | Sample-data mode only | draft |

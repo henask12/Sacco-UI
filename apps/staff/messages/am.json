@@ -1,5 +1,7 @@
 {
-  "app": { "name": "የሳኮ ቢሮ ሥርዓት" },
+  "app": {
+    "name": "የሳኮ ቢሮ ሥርዓት"
+  },
   "nav": {
     "label": "ዋና ማውጫ",
     "dashboard": "ዳሽቦርድ",
@@ -17,5 +19,23 @@
     "sampleAmount": "የናሙና መጠን",
     "comingSoon": "እያንዳንዱ የትግበራ ምዕራፍ ሲጠናቀቅ ክፍሎቹ እዚህ ይታያሉ።"
   },
-  "common": { "language": "ቋንቋ" }
+  "common": {
+    "language": "ቋንቋ"
+  },
+  "role": {
+    "TENANT_ADMIN": "የሥርዓት አስተዳዳሪ",
+    "MANAGER": "ሥራ አስኪያጅ",
+    "MASTER_DATA_OFFICER": "የመሠረታዊ መረጃ ባለሙያ",
+    "LOAN_OFFICER": "የብድር ባለሙያ",
+    "CREDIT_COMMITTEE": "የብድር ኮሚቴ አባል",
+    "TELLER": "ገንዘብ ተቀባይ",
+    "ACCOUNTANT": "የሂሳብ ባለሙያ",
+    "AUDITOR": "ኦዲተር",
+    "EMPLOYER_LIAISON": "የአሠሪ ግንኙነት ባለሙያ",
+    "NO_ACCESS": "የክፍል ፈቃድ የሌለው"
+  },
+  "devSignIn": {
+    "title": "የሙከራ መግቢያ",
+    "description": "በናሙና መረጃ የሠራተኛውን መተግበሪያ ለመሞከር ሚና ይምረጡ። ይህ ገጽ በናሙና መረጃ ሁነታ ብቻ ይገኛል።"
+  }
 }

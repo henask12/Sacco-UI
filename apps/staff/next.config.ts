@@ -9,7 +9,7 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 const sampleDataMode = process.env.NEXT_PUBLIC_API_MODE === "mock";
 const sampleDataAlias: Record<string, string> = sampleDataMode
   ? {}
-  : { "@sacco/mocks/node": "./lib/no-sample-data.ts" };
+  : { "@sacco/mocks": "./lib/no-sample-data.ts", "@sacco/mocks/node": "./lib/no-sample-data.ts" };
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
