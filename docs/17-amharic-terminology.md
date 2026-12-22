@@ -193,3 +193,23 @@ How to review: correct the Amharic column where needed, and add a note in Contex
 | term.woreda | Woreda | ወረዳ | | draft |
 | term.kebele | Kebele | ቀበሌ | | draft |
 | term.fayda | Fayda (national ID) | ፋይዳ | | draft |
+
+## Words added by the first designs (Subframe, 2026-12-22)
+
+| Key | English | Amharic | Context | Status |
+|---|---|---|---|---|
+| role.staffLabel | Staff | ሠራተኛ | Under the SACCO name in the sidebar | draft |
+| action.registerMember | Register member | አባል መዝግብ | Members list | draft |
+| action.previous | Previous | ቀዳሚ | Paging | draft |
+| action.clearFilters | Clear filters | ማጣሪያዎችን አጽዳ | Empty list | draft |
+| action.runReport | Run report | ሪፖርቱን አውጣ | Report page | draft |
+| list.all | All | ሁሉም | Filter value | draft |
+| list.none | None | የለም | Empty cell | draft |
+| list.showing | Showing {from} to {to} of {total} | ከ{total} ውስጥ ከ{from} እስከ {to} | Paging summary | draft |
+| list.searchMembers | Search by name, member number or phone | በስም፣ በአባልነት ቁጥር ወይም በስልክ ይፈልጉ | Members list search | draft |
+| field.status | Status | ሁኔታ | Column and filter | draft |
+| field.savingProduct | Saving product | የቁጠባ ዓይነት | Filter | draft |
+| field.loansOutstanding | Loans outstanding | ያልተከፈለ ብድር | Column | draft |
+| field.joined | Joined | የተመዘገበበት ቀን | Column | draft |
+| field.name | Name | ስም | Column | draft |
+| field.membersInBranch | {count} members in {branch} branch | በ{branch} ቅርንጫፍ {count} አባላት | List subtitle | draft |
