@@ -39,7 +39,9 @@ export function RateInput({ value, onChange, invalid, className, onBlur, disable
           }
           const fraction = percentToRateString(text);
           if (!fraction) {
-            setDraft({ text, value: draft.value, bad: true });
+            // Invalid text clears the held value, so the form can never submit a different amount than shown.
+            setDraft({ text, value: "", bad: true });
+            onChange("");
             return;
           }
           setDraft({ text, value: fraction, bad: false });

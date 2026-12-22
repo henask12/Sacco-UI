@@ -19,7 +19,7 @@
   "home": {
     "title": "Home",
     "modules": "Your modules",
-    "comingSoon": "Modules appear here as each implementation phase is completed."
+    "comingSoon": "No modules are open yet. They appear here when they become available."
   },
   "shell": {
     "branch": "{name} branch",

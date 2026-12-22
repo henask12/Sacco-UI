@@ -20,6 +20,22 @@ test("desktop top bar shows branch, both business dates, language and calendar s
   await expect(page.getByText("Sample data.")).toBeVisible();
 });
 
+for (const locale of ["en", "am"])
+  for (const width of [1024, 1100, 1265, 1280, 1366, 1440])
+    test(`top bar fits without overlap at ${width}px (${locale})`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/${locale}`);
+      const banner = page.getByRole("banner");
+      const date = await banner.getByTestId("business-date").boundingBox();
+      const actions = await banner.getByTestId("top-bar-actions").boundingBox();
+      expect(date && actions).toBeTruthy();
+      expect(date!.x + date!.width).toBeLessThanOrEqual(actions!.x);
+      const branch = await banner.getByText(locale === "am" ? "ቦሌ ቅርንጫፍ" : "Bole branch").boundingBox();
+      expect(branch!.width).toBeGreaterThan(40);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+
 test("Amharic page shows the Ethiopian business date", async ({ page }) => {
   await page.goto("/am");
   await expect(page.locator("html")).toHaveAttribute("lang", "am");
@@ -61,10 +77,21 @@ test("Amharic shell has no horizontal overflow at 360px", async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test("a user with no module permissions sees an explanation instead of an empty menu", async ({ page, context, baseURL }) => {
-  await context.addCookies([{ name: "sacco_dev_role", value: "NO_ACCESS", url: baseURL! }]);
+for (const width of [390, 800, 1280])
+  test(`a user with no module permissions sees the explanation on the page at ${width}px`, async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: "sacco_dev_role", value: "NO_ACCESS", url: baseURL! }]);
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/en");
+    await expect(page.getByRole("main").getByText(/No modules are available for your role yet/)).toBeVisible();
+    // Said once, not repeated in the sidebar.
+    await expect(page.getByText(/No modules are available for your role yet/).filter({ visible: true })).toHaveCount(1);
+  });
+
+test("a user whose modules are not open yet is told so in plain words", async ({ page }) => {
   await page.goto("/en");
-  await expect(page.getByText(/No modules are available for your role yet/)).toBeVisible();
+  const main = page.getByRole("main");
+  await expect(main.getByText("No modules are open yet.", { exact: false })).toBeVisible();
+  await expect(main.getByText(/implementation phase/)).toHaveCount(0);
 });
 
 for (const locale of ["en", "am"]) {

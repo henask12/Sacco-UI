@@ -72,7 +72,7 @@ export function AppShell({ session, locale, calendar, sampleData, children }: Ap
             <span aria-hidden className="h-6 w-px shrink-0 bg-border max-sm:hidden" />
             <BusinessDate iso={session.businessDate} calendar={calendar} locale={locale} />
           </div>
-          <div className="flex shrink-0 items-center gap-3">
+          <div data-testid="top-bar-actions" className="flex shrink-0 items-center gap-3">
             {canApprove ? (
               <div role="group" aria-label={t("shell.approvalsWaiting", { count: session.pendingApprovalsCount })} className="flex h-8 items-center gap-2 rounded-md border border-border px-3 max-md:hidden">
                 <span aria-hidden className="text-sm">{t("shell.approvals")}</span>
@@ -81,7 +81,7 @@ export function AppShell({ session, locale, calendar, sampleData, children }: Ap
                 </span>
               </div>
             ) : null}
-            <div className="flex items-center gap-3 max-lg:hidden">{switches}</div>
+            <div className="flex items-center gap-3 max-xl:hidden">{switches}</div>
             <UserMenu name={userName} roleLabel={roleLabel} locale={locale} />
           </div>
         </header>

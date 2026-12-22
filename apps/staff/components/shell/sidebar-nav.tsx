@@ -4,7 +4,7 @@ import { cn } from "@sacco/ui/lib/utils";
 import { Banknote, BookOpen, Briefcase, FileText, House, Landmark, ShieldCheck, SlidersHorizontal, Users, Wallet, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { hasAnyModulePermission, NAV_GROUPS, visibleNav, type NavGroup, type NavGroupId } from "@/lib/nav";
+import { NAV_GROUPS, visibleNav, type NavGroup, type NavGroupId } from "@/lib/nav";
 
 const ICONS: Record<NavGroupId, LucideIcon> = {
   members: Users,
@@ -32,7 +32,6 @@ export function SidebarNav({ permissions, groups = NAV_GROUPS, onNavigate, colla
   const t = useTranslations();
   const pathname = usePathname();
   const items = [{ id: "home", label: t("nav.home"), href: "/", Icon: House }, ...visibleNav(permissions, groups).map((g) => ({ id: g.id, label: t(g.labelKey), href: g.href, Icon: ICONS[g.id] }))];
-  const noModules = !hasAnyModulePermission(permissions, groups);
 
   return (
     <nav aria-label={t("nav.label")} className="flex w-full flex-col gap-0.5 px-2 py-3">
@@ -56,12 +55,6 @@ export function SidebarNav({ permissions, groups = NAV_GROUPS, onNavigate, colla
           </Link>
         );
       })}
-      {noModules ? (
-        <div className={cn("mt-3 flex flex-col gap-1 rounded-md border border-sidebar-border bg-card px-3 py-3", collapsible && "md:max-lg:hidden")}>
-          <p className="text-sm font-semibold">{t("shell.noModulesTitle")}</p>
-          <p className="text-sm text-muted-foreground">{t("shell.noModules")}</p>
-        </div>
-      ) : null}
     </nav>
   );
 }

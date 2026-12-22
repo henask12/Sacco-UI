@@ -8,7 +8,7 @@ import { INPUT_CLASSES, InputShell } from "./input-shell";
 export interface MoneyInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type" | "prefix"> {
   /** Canonical amount string ("1250.00"), or "" when empty. Never a number. */
   value: string;
-  /** Called with a canonical amount string whenever the text is a valid amount, or "" when cleared. */
+  /** Called with a canonical amount string whenever the text is a valid amount, and "" when it is empty or invalid. */
   onChange(value: string): void;
   locale?: DisplayLocale;
   /** Negative amounts are refused unless allowed (adjustments only). */
@@ -44,7 +44,9 @@ export function MoneyInput({ value, onChange, locale = "en", allowNegative = fal
           }
           const parsed = parseUserAmount(text, 2);
           if (!parsed || (parsed.isNegative() && !allowNegative)) {
-            setDraft({ text, value: draft.value, bad: true });
+            // Invalid text clears the held value, so the form can never submit a different amount than shown.
+            setDraft({ text, value: "", bad: true });
+            onChange("");
             return;
           }
           const canonical = toAmountString(parsed);

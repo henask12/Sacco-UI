@@ -12,7 +12,7 @@ export function MobileNav({ permissions, header, switches }: { permissions: read
   const [open, setOpen] = useState(false);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger aria-label={t("menu")} className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border lg:hidden">
+      <Dialog.Trigger aria-label={t("menu")} className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border xl:hidden">
         <MenuIcon aria-hidden className="size-4" />
       </Dialog.Trigger>
       <Dialog.Portal>

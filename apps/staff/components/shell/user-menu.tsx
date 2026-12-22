@@ -17,7 +17,7 @@ export function UserMenu({ name, roleLabel, locale }: { name: string; roleLabel?
         <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
           {initials(name)}
         </span>
-        <span className="sr-only flex-col items-start text-left lg:not-sr-only lg:flex">
+        <span className="sr-only flex-col items-start text-left 2xl:not-sr-only 2xl:flex">
           <span className="max-w-40 truncate text-xs font-semibold">{name}</span>
           {roleLabel ? <span className="max-w-40 truncate text-xs text-muted-foreground">{roleLabel}</span> : null}
         </span>

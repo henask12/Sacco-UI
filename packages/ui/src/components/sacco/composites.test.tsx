@@ -45,6 +45,20 @@ describe("MoneyInput", () => {
     expect(onChange).not.toHaveBeenCalledWith("1.23");
   });
 
+  it("clears the form value while the text on screen is invalid, so a stale amount is never submitted", () => {
+    const onChange = vi.fn();
+    render(<ControlledMoney onChange={onChange} />);
+    const input = screen.getByRole("textbox", { name: "Amount" });
+    fireEvent.change(input, { target: { value: "1.23" } });
+    expect(onChange).toHaveBeenLastCalledWith("1.23");
+    for (const bad of ["1.234", "5000abc", "-200"]) {
+      fireEvent.change(input, { target: { value: bad } });
+      expect(onChange).toHaveBeenLastCalledWith("");
+      expect(input).toHaveValue(bad);
+      expect(input).toHaveAttribute("aria-invalid", "true");
+    }
+  });
+
   it("shows the currency for the language", () => {
     render(<MoneyInput name="a" aria-label="Amount" value="5000.00" locale="am" onChange={() => {}} />);
     expect(screen.getByText("ብር")).toBeInTheDocument();
@@ -52,14 +66,33 @@ describe("MoneyInput", () => {
   });
 });
 
+function ControlledRate({ onChange }: { onChange: (v: string) => void }) {
+  const [value, setValue] = useState("0.130000");
+  return (
+    <RateInput
+      name="rate"
+      aria-label="Rate"
+      value={value}
+      onChange={(v) => {
+        setValue(v);
+        onChange(v);
+      }}
+    />
+  );
+}
+
 describe("RateInput", () => {
   it("shows a fraction as a percentage and emits a 6-decimal fraction", () => {
     const onChange = vi.fn();
-    render(<RateInput name="rate" aria-label="Rate" value="0.130000" onChange={onChange} />);
+    render(<ControlledRate onChange={onChange} />);
     const input = screen.getByRole("textbox", { name: "Rate" });
     expect(input).toHaveValue("13.00");
     fireEvent.change(input, { target: { value: "12.5" } });
     expect(onChange).toHaveBeenLastCalledWith("0.125000");
+    fireEvent.change(input, { target: { value: "12.5x" } });
+    expect(onChange).toHaveBeenLastCalledWith("");
+    expect(input).toHaveValue("12.5x");
+    expect(input).toHaveAttribute("aria-invalid", "true");
   });
 });
 

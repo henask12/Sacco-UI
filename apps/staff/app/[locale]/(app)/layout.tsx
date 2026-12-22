@@ -16,7 +16,7 @@ export default async function SignedInLayout({ children, params }: { children: R
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   await connection(); // the session belongs to this request: never prerender
-  const session = await getSession(locale);
+  const session = await getSession();
   const calendar = await getCalendarPreference(session);
   const sampleData = resolveApiMode({ NEXT_PUBLIC_API_MODE: process.env.NEXT_PUBLIC_API_MODE, NODE_ENV: process.env.NODE_ENV }) === "mock";
 

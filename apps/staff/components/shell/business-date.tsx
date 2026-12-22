@@ -8,7 +8,7 @@ export function BusinessDate({ iso, calendar, locale }: { iso: string; calendar:
   const other: CalendarKind = calendar === "ethiopian" ? "gregorian" : "ethiopian";
   return (
     <div data-testid="business-date" className="flex min-w-0 items-center gap-2 text-sm">
-      <span className="text-muted-foreground max-lg:sr-only">{t("businessDate")}</span>
+      <span className="text-muted-foreground max-2xl:sr-only">{t("businessDate")}</span>
       <DateText value={iso} calendar={calendar} locale={locale} className="font-semibold" />
       <DateText value={iso} calendar={other} locale={locale} className="text-muted-foreground max-md:hidden" />
     </div>

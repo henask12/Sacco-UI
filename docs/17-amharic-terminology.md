@@ -216,6 +216,7 @@ How to review: correct the Amharic column where needed, and add a note in Contex
 | devSignIn.title | Development sign-in | የሙከራ መግቢያ | Sample-data mode only | draft |
 | devSignIn.description | Choose a role to try the staff app with sample data. This page exists only in sample-data mode. | በናሙና መረጃ የሠራተኛውን መተግበሪያ ለመሞከር ሚና ይምረጡ። ይህ ገጽ በናሙና መረጃ ሁነታ ብቻ ይገኛል። | Sample-data mode only | draft |
 | shell.noModulesTitle | No modules yet | እስካሁን ክፍል የለም | Empty navigation | draft |
+| home.comingSoon | No modules are open yet. They appear here when they become available. | እስካሁን የተከፈተ ክፍል የለም። ክፍሎች ሲገኙ እዚህ ይታያሉ። | Home page | draft |
 | shell.closeMenu | Close menu | ማውጫውን ዝጋ | Phone menu | draft |
 | shell.skipToContent | Skip to content | ወደ ዋናው ይዘት ይለፉ | Keyboard users | draft |
 | calendar.ethiopianShort | Ethiopian | ኢትዮጵያ | Calendar switch | draft |

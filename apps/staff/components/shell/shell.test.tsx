@@ -69,10 +69,11 @@ describe("SidebarNav", () => {
     expect(link).toHaveAttribute("title", "የደመወዝ ተቀናሽ");
   });
 
-  it("explains an empty navigation for a user with no module permissions", () => {
+  it("shows only Home to a user with no module permissions; the home page explains why", () => {
     render(withIntl("en", <SidebarNav groups={allAvailable} permissions={[]} />));
-    expect(screen.getByText(/No modules are available for your role yet/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Members" })).toBeNull();
+    expect(screen.queryByText(/No modules are available/)).toBeNull();
   });
 
   it("shows no explanation while modules the user may use are still being built", () => {

@@ -1,8 +1,10 @@
-import { createStaffApi } from "@sacco/api-client";
 import { DEV_EXPIRED_HEADER, DEV_ROLE_HEADER, MOCK_API_ORIGIN } from "@sacco/mocks";
+import { getLocale } from "next-intl/server";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { resolveApiMode } from "./api-mode";
 import { DEV_EXPIRED_COOKIE, DEV_ROLE_COOKIE } from "./dev-cookies";
+import { createServerStaffApi } from "./server-api";
 
 /** Where the staff server sends API calls, and the identity it adds. Server-side only. */
 export async function apiConnection(): Promise<{ baseUrl: string; headers: Record<string, string> }> {
@@ -23,7 +25,19 @@ export async function apiConnection(): Promise<{ baseUrl: string; headers: Recor
   return { baseUrl, headers: {} };
 }
 
-/** Typed client for the staff API surface, for server components and route handlers. */
+/** Where an expired or missing session goes: the development sign-in now, the IAM in Phase 1A. */
+export async function redirectToSignIn(): Promise<never> {
+  const mode = resolveApiMode({ NEXT_PUBLIC_API_MODE: process.env.NEXT_PUBLIC_API_MODE, NODE_ENV: process.env.NODE_ENV });
+  const locale = await getLocale();
+  if (mode === "mock") redirect(`/${locale}/dev/sign-in`);
+  // Phase 1A: redirect to the IAM's sign-in (PAR + authorization code flow, docs/15).
+  throw new Error("Sign-in through the IAM is not available yet (Phase 1A)");
+}
+
+/**
+ * Typed client for the staff API surface, for server components and server actions.
+ * Any 401 answer sends the user to sign-in, whichever page or call it comes from.
+ */
 export async function staffApi() {
-  return createStaffApi(await apiConnection());
+  return createServerStaffApi(await apiConnection(), { onExpired: redirectToSignIn });
 }

@@ -1,10 +1,11 @@
+import { NoPermission } from "@sacco/ui/sacco/empty-state";
 import { PageHeader } from "@sacco/ui/sacco/page-header";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { visibleNav } from "@/lib/nav";
+import { hasAnyModulePermission, visibleNav } from "@/lib/nav";
 import { getSession } from "@/lib/session";
 
 /**
@@ -16,7 +17,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations();
-  const session = await getSession(locale);
+  const session = await getSession();
   const modules = visibleNav(session.permissions);
   const tenantName = locale === "am" ? session.tenant.nameAm : session.tenant.nameEn;
 
@@ -38,8 +39,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             ))}
           </ul>
         </section>
-      ) : (
+      ) : hasAnyModulePermission(session.permissions) ? (
         <p className="max-w-prose text-sm text-muted-foreground">{t("home.comingSoon")}</p>
+      ) : (
+        // Shown in the page, not the sidebar, so it is seen on phones and tablets too.
+        <NoPermission title={t("shell.noModulesTitle")} description={t("shell.noModules")} />
       )}
     </>
   );
