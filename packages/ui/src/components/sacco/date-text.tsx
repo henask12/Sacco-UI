@@ -11,7 +11,7 @@ export interface DateTextProps {
   className?: string;
 }
 
-function formatGregorian(iso: string, locale: CalendarLocale): string {
+export function formatGregorian(iso: string, locale: CalendarLocale): string {
   const [y, m, d] = iso.split("-").map(Number);
   const date = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1));
   return new Intl.DateTimeFormat(locale === "am" ? "am-ET" : "en-GB", {

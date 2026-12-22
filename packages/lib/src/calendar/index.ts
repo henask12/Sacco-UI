@@ -132,3 +132,34 @@ export function todayIsoEat(now: Date = new Date()): string {
   const eat = new Date(now.getTime() + 3 * 60 * 60 * 1000);
   return eat.toISOString().slice(0, 10);
 }
+
+/** Short weekday names, Sunday first (index = JavaScript getUTCDay()). */
+export const WEEKDAY_NAMES = {
+  en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  am: ["እሑድ", "ሰኞ", "ማክሰኞ", "ረቡዕ", "ሐሙስ", "ዓርብ", "ቅዳሜ"],
+} as const;
+
+export interface MonthGridDay {
+  /** Ethiopian day of the month (1-30, Pagume 1-6). */
+  day: number;
+  /** The same day as a Gregorian ISO date. */
+  iso: string;
+  /** 0 = Sunday … 6 = Saturday. */
+  weekday: number;
+}
+
+/** Every day of an Ethiopian month with its Gregorian date and weekday, for calendar grids. */
+export function ethiopianMonthGrid(year: number, month: number): MonthGridDay[] {
+  if (!Number.isInteger(month) || month < 1 || month > 13) throw new RangeError(`Invalid Ethiopian month: ${month}`);
+  const days = daysInEthiopianMonth(year, month);
+  return Array.from({ length: days }, (_, i) => {
+    const iso = toGregorian({ year, month, day: i + 1 });
+    return { day: i + 1, iso, weekday: new Date(`${iso}T00:00:00Z`).getUTCDay() };
+  });
+}
+
+/** Move a year/month by whole Ethiopian months (13 per year). */
+export function addEthiopianMonths(value: { year: number; month: number }, months: number): { year: number; month: number } {
+  const index = value.year * 13 + (value.month - 1) + months;
+  return { year: Math.floor(index / 13), month: (index % 13) + 1 };
+}
