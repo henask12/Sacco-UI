@@ -1,0 +1,134 @@
+/**
+ * Ethiopian ↔ Gregorian calendar conversion.
+ *
+ * Rules (docs/03-business-rules.md §6, ADR-008):
+ * - The API stores and sends Gregorian ISO dates ("YYYY-MM-DD"). Ethiopian dates are for display and input.
+ * - Ethiopian year: 12 months of 30 days + Pagume (5 days, 6 in a leap year).
+ * - Ethiopian leap year: year % 4 === 3 (the year before a Gregorian leap year).
+ *
+ * Implementation: both calendars are converted through the Julian Day Number (JDN).
+ * The C# implementation must pass the same fixture: tests/fixtures/ethiopian-calendar.json.
+ */
+
+export interface EthiopianDate {
+  year: number;
+  /** 1..13 (13 = Pagume) */
+  month: number;
+  /** 1..30 (1..5 or 1..6 in Pagume) */
+  day: number;
+}
+
+/** JDN of the day before Meskerem 1, year 1 (Ethiopian epoch = JDN 1724221). */
+const ETHIOPIAN_EPOCH_OFFSET = 1724220;
+/** JDN of 1970-01-01. */
+const UNIX_EPOCH_JDN = 2440588;
+const MS_PER_DAY = 86_400_000;
+
+export function isEthiopianLeapYear(year: number): boolean {
+  return ((year % 4) + 4) % 4 === 3;
+}
+
+export function daysInEthiopianMonth(year: number, month: number): number {
+  if (!Number.isInteger(month) || month < 1 || month > 13) throw new RangeError(`Invalid Ethiopian month: ${month}`);
+  if (month < 13) return 30;
+  return isEthiopianLeapYear(year) ? 6 : 5;
+}
+
+export function isValidEthiopianDate({ year, month, day }: EthiopianDate): boolean {
+  return (
+    Number.isInteger(year) &&
+    Number.isInteger(month) &&
+    Number.isInteger(day) &&
+    year >= 1 &&
+    month >= 1 &&
+    month <= 13 &&
+    day >= 1 &&
+    day <= daysInEthiopianMonth(year, month)
+  );
+}
+
+function ethiopianToJdn({ year, month, day }: EthiopianDate): number {
+  return ETHIOPIAN_EPOCH_OFFSET + 365 * (year - 1) + Math.floor(year / 4) + 30 * (month - 1) + day;
+}
+
+function jdnToEthiopian(jdn: number): EthiopianDate {
+  // Inverse of ethiopianToJdn: 4-year cycles of 1461 days.
+  const daysSinceEpoch = jdn - (ETHIOPIAN_EPOCH_OFFSET + 1); // 0 = Meskerem 1, year 1
+  const year = Math.floor((4 * daysSinceEpoch + 1463) / 1461);
+  const startOfYear = ethiopianToJdn({ year, month: 1, day: 1 });
+  const dayOfYear = jdn - startOfYear; // 0-based
+  const month = Math.floor(dayOfYear / 30) + 1;
+  const day = dayOfYear - 30 * (month - 1) + 1;
+  return { year, month, day };
+}
+
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function isoToJdn(iso: string): number {
+  const match = ISO_DATE.exec(iso);
+  if (!match) throw new TypeError(`Invalid ISO date: ${iso}`);
+  const [, y, m, d] = match;
+  const year = Number(y);
+  const month = Number(m);
+  const day = Number(d);
+  const ms = Date.UTC(year, month - 1, day);
+  const check = new Date(ms);
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) {
+    throw new RangeError(`Invalid Gregorian date: ${iso}`);
+  }
+  return Math.floor(ms / MS_PER_DAY) + UNIX_EPOCH_JDN;
+}
+
+function jdnToIso(jdn: number): string {
+  const date = new Date((jdn - UNIX_EPOCH_JDN) * MS_PER_DAY);
+  const y = String(date.getUTCFullYear()).padStart(4, "0");
+  const m = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(date.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/** Gregorian ISO date → Ethiopian date. */
+export function toEthiopian(isoDate: string): EthiopianDate {
+  return jdnToEthiopian(isoToJdn(isoDate));
+}
+
+/** Ethiopian date → Gregorian ISO date. Throws on an invalid Ethiopian date. */
+export function toGregorian(date: EthiopianDate): string {
+  if (!isValidEthiopianDate(date)) {
+    throw new RangeError(`Invalid Ethiopian date: ${date.year}-${date.month}-${date.day}`);
+  }
+  return jdnToIso(ethiopianToJdn(date));
+}
+
+/** Month names. Amharic spellings to be confirmed with local staff (docs/10-glossary.md). */
+export const ETHIOPIAN_MONTHS = {
+  en: [
+    "Meskerem", "Tikimt", "Hidar", "Tahsas", "Tir", "Yekatit", "Megabit",
+    "Miyazya", "Ginbot", "Sene", "Hamle", "Nehase", "Pagume",
+  ],
+  am: [
+    "መስከረም", "ጥቅምት", "ኅዳር", "ታኅሣሥ", "ጥር", "የካቲት", "መጋቢት",
+    "ሚያዝያ", "ግንቦት", "ሰኔ", "ሐምሌ", "ነሐሴ", "ጳጉሜ",
+  ],
+} as const;
+
+export type CalendarLocale = keyof typeof ETHIOPIAN_MONTHS;
+
+/** "Hidar 20, 2019" (en) or "ኅዳር 20 ቀን 2019" (am). */
+export function formatEthiopian(date: EthiopianDate, locale: CalendarLocale = "en"): string {
+  const names = ETHIOPIAN_MONTHS[locale] ?? ETHIOPIAN_MONTHS.en;
+  const name = names[date.month - 1];
+  if (!name) throw new RangeError(`Invalid Ethiopian month: ${date.month}`);
+  return locale === "am" ? `${name} ${date.day} ቀን ${date.year}` : `${name} ${date.day}, ${date.year}`;
+}
+
+/** Numeric Ethiopian display form used in API `…Et` fields: "2019-03-20". */
+export function toEthiopianIso(date: EthiopianDate): string {
+  return `${String(date.year).padStart(4, "0")}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`;
+}
+
+/** Today's date (Gregorian ISO) in East Africa Time (UTC+3), the business time zone. */
+export function todayIsoEat(now: Date = new Date()): string {
+  const eat = new Date(now.getTime() + 3 * 60 * 60 * 1000);
+  return eat.toISOString().slice(0, 10);
+}

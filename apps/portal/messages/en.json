@@ -1,0 +1,12 @@
+{
+  "app": { "name": "Member Portal" },
+  "home": {
+    "welcome": "Welcome",
+    "today": "Today",
+    "savings": "My savings",
+    "loans": "My loans",
+    "guarantees": "My guarantees",
+    "comingSoon": "Available when the member portal phase is completed."
+  },
+  "common": { "language": "Language" }
+}

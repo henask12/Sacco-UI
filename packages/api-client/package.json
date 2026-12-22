@@ -1,0 +1,25 @@
+{
+  "name": "@sacco/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "openapi-fetch": "0.17.0"
+  },
+  "devDependencies": {
+    "@sacco/config": "workspace:*",
+    "@types/node": "22.20.8",
+    "openapi-typescript": "7.13.0",
+    "typescript": "6.0.3",
+    "eslint": "9.39.5"
+  }
+}

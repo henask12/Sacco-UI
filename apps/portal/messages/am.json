@@ -1,0 +1,12 @@
+{
+  "app": { "name": "የአባላት መግቢያ" },
+  "home": {
+    "welcome": "እንኳን ደህና መጡ",
+    "today": "ዛሬ",
+    "savings": "ቁጠባዎቼ",
+    "loans": "ብድሮቼ",
+    "guarantees": "ዋስትናዎቼ",
+    "comingSoon": "የአባላት መግቢያ ምዕራፍ ሲጠናቀቅ ይገኛል።"
+  },
+  "common": { "language": "ቋንቋ" }
+}

@@ -1,0 +1,21 @@
+{
+  "app": { "name": "የሳኮ ቢሮ ሥርዓት" },
+  "nav": {
+    "label": "ዋና ማውጫ",
+    "dashboard": "ዳሽቦርድ",
+    "members": "አባላት",
+    "savings": "ቁጠባ",
+    "loans": "ብድር",
+    "teller": "ገንዘብ ተቀባይ",
+    "accounting": "ሂሳብ",
+    "reports": "ሪፖርቶች",
+    "settings": "ቅንብሮች"
+  },
+  "home": {
+    "title": "ዳሽቦርድ",
+    "businessDate": "የሥራ ቀን",
+    "sampleAmount": "የናሙና መጠን",
+    "comingSoon": "እያንዳንዱ የትግበራ ምዕራፍ ሲጠናቀቅ ክፍሎቹ እዚህ ይታያሉ።"
+  },
+  "common": { "language": "ቋንቋ" }
+}

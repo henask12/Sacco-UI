@@ -1,0 +1,26 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SACCO Staff API",
+    "version": "v1",
+    "description": "PLACEHOLDER until the .NET API exists. Replace by running 'pnpm generate:api' with SACCO_API_URL set; the API serves /openapi/staff-v1.json."
+  },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string" },
+          "title": { "type": "string" },
+          "status": { "type": "integer" },
+          "detail": { "type": "string" },
+          "code": { "type": "string" },
+          "traceId": { "type": "string" },
+          "errors": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } }
+        },
+        "required": ["title", "status", "code"]
+      }
+    }
+  }
+}

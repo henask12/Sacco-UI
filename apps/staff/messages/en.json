@@ -1,0 +1,21 @@
+{
+  "app": { "name": "SACCO Back Office" },
+  "nav": {
+    "label": "Main navigation",
+    "dashboard": "Dashboard",
+    "members": "Members",
+    "savings": "Savings",
+    "loans": "Loans",
+    "teller": "Teller",
+    "accounting": "Accounting",
+    "reports": "Reports",
+    "settings": "Settings"
+  },
+  "home": {
+    "title": "Dashboard",
+    "businessDate": "Business date",
+    "sampleAmount": "Sample amount",
+    "comingSoon": "Modules appear here as each implementation phase is completed."
+  },
+  "common": { "language": "Language" }
+}

@@ -1,0 +1,4 @@
+@import "@sacco/ui/globals.css";
+
+/* Let Tailwind see the classes used inside the shared UI package. */
+@source "../../../packages/ui/src";

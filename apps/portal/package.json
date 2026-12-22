@@ -1,0 +1,35 @@
+{
+  "name": "@sacco/portal",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3001",
+    "build": "next build",
+    "postbuild": "node ../../scripts/copy-standalone-assets.mjs",
+    "start": "next start --port 3001",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@fontsource-variable/noto-sans": "5.3.1",
+    "@fontsource/noto-sans-ethiopic": "5.3.1",
+    "@sacco/api-client": "workspace:*",
+    "@sacco/lib": "workspace:*",
+    "@sacco/ui": "workspace:*",
+    "next": "16.5.3",
+    "next-intl": "4.17.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@sacco/config": "workspace:*",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "eslint": "9.39.5"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "extends": "@sacco/config/tsconfig/library.json",
+  "compilerOptions": {
+    "types": [
+      "vitest/globals",
+      "@testing-library/jest-dom"
+    ]
+  },
+  "include": [
+    "src",
+    ".storybook",
+    "vitest.config.ts",
+    "vitest.setup.ts"
+  ]
+}
