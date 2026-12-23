@@ -17,8 +17,8 @@ interface Fixture {
   cases: { gregorian: string; ethiopian: EthiopianDate; note?: string }[];
 }
 
-// Shared with the C# implementation (tests/fixtures/ethiopian-calendar.json at the repo root).
-const fixturePath = fileURLToPath(new URL("../../../../../tests/fixtures/ethiopian-calendar.json", import.meta.url));
+// Shared with the C# implementation in Sacco-API (tests/fixtures/ethiopian-calendar.json at the repo root of both).
+const fixturePath = fileURLToPath(new URL("../../../../tests/fixtures/ethiopian-calendar.json", import.meta.url));
 const fixture = JSON.parse(readFileSync(fixturePath, "utf8")) as Fixture;
 
 describe("Ethiopian calendar — shared fixture", () => {

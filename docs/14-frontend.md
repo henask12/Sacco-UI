@@ -1,7 +1,7 @@
 # 14 — Frontend (Next.js, Tailwind CSS, shadcn/ui)
 
 **Status:** Draft v0.1 (2026-11-29)
-**Related:** [04 Architecture](04-architecture.md) · [12 Member Portal](12-member-portal.md) · [13 API Design](13-api-design.md) · [08 Decisions ADR-015](08-decisions.md)
+**Related:** [04 Architecture](https://github.com/henask12/Sacco-API/blob/main/docs/04-architecture.md) · [12 Member Portal](https://github.com/henask12/Sacco-API/blob/main/docs/12-member-portal.md) · [13 API Design](https://github.com/henask12/Sacco-API/blob/main/docs/13-api-design.md) · [08 Decisions ADR-015](https://github.com/henask12/Sacco-API/blob/main/docs/08-decisions.md)
 
 ---
 
@@ -71,7 +71,7 @@ Start the workspace with the shadcn CLI monorepo template (`shadcn init` with th
 | `DateText` | Shows a date in the user's chosen calendar |
 | `DataTable` | TanStack Table + server-side paging/sorting/filters, column visibility, CSV export |
 | `SchemaForm` | Renders a form from a JSON Schema + UI hints using shadcn `Field` components (product parts, custom member fields) |
-| `ConditionBuilder` | Visual builder for no-code conditions ([11 §7](11-product-engine.md#7-conditions-no-code-rules)) |
+| `ConditionBuilder` | Visual builder for no-code conditions ([11 §7](https://github.com/henask12/Sacco-API/blob/main/docs/11-product-engine.md#7-conditions-no-code-rules)) |
 | `ProductSimulator` | Runs and shows the simulation for a draft product |
 | `EligibilityChecklist` | Pass/fail list with expected vs actual |
 | `ScheduleTable` | Loan schedule with paid/overdue states |
@@ -89,7 +89,7 @@ Start the workspace with the shadcn CLI monorepo template (`shadcn init` with th
 
 ## 6. Auth in the web apps (BFF)
 
-- Login: the app's server pushes an authorization request to our IAM (PAR), then redirects the browser to the IAM login page (Authorization Code + PKCE). The callback route exchanges the code server-side using `private_key_jwt` and a DPoP proof; tokens stay on the server and the browser only holds an httpOnly, Secure session cookie. See [15 IAM §6.2](15-iam.md#62-flows).
+- Login: the app's server pushes an authorization request to our IAM (PAR), then redirects the browser to the IAM login page (Authorization Code + PKCE). The callback route exchanges the code server-side using `private_key_jwt` and a DPoP proof; tokens stay on the server and the browser only holds an httpOnly, Secure session cookie. See [15 IAM §6.2](https://github.com/henask12/Sacco-API/blob/main/docs/15-iam.md#62-flows).
 - Client components call `/api/proxy/...` in the same app; the proxy adds the token and a fresh DPoP proof, refreshes the token when needed and forwards to the .NET API.
 - Server components call the API directly with the session's token.
 - Logout revokes the refresh token at the API and clears cookies.

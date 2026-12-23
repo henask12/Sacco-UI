@@ -7,7 +7,7 @@
  * - Ethiopian leap year: year % 4 === 3 (the year before a Gregorian leap year).
  *
  * Implementation: both calendars are converted through the Julian Day Number (JDN).
- * The C# implementation must pass the same fixture: tests/fixtures/ethiopian-calendar.json.
+ * The C# implementation in Sacco-API must pass the same fixture: tests/fixtures/ethiopian-calendar.json (in both repositories).
  */
 
 export interface EthiopianDate {
