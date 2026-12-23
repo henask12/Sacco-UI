@@ -39,7 +39,7 @@
 - Every screen works in en/am, in both calendars and at phone, tablet and desktop widths. Each has empty, loading, error, no-permission and pending-approval states, plus keyboard and screen-reader basics.
 - Buttons and status badges never truncate; tables scroll sideways (Module 0 ruling, docs/14 §3).
 - Visual direction as in Module 0: deep green, warm neutrals; no gradients, emojis, marketing copy or decorative charts.
-- Primitives are built on Base UI until `ui.shadcn.com` is allowed (Module 0 Task 7 ruling). When the CLI becomes available, Module 0 Task 7 replaces them behind the same props.
+- Primitives are the shadcn components (base-nova style on Base UI) that Module 0 Task 7 added with the CLI: `@sacco/ui/components/<name>`. A missing one is added with `pnpm dlx shadcn@latest add <name>` in `packages/ui`, never hand-written.
 - Amharic UI text uses only terms in `docs/17`; new terms go in as `draft` for the owner's review.
 - Sample data is only in `packages/mocks`, only with `NEXT_PUBLIC_API_MODE=mock`, and never in a production build (`scripts/check-no-sample-data.mjs` stays green).
 - No business calculation in TypeScript. Holiday shifting and due dates are computed by the API, not the UI.
@@ -65,7 +65,6 @@
 | `web/packages/api-client/specs/staff-v1.json` | Contract for approvals, audit, tenant settings, branches, lookups, reference lists, holidays |
 | `web/packages/mocks/src/store/` (new) | `sandbox.ts`, `change-requests.ts`, `http.ts` (ETag, idempotency, problems) |
 | `web/packages/mocks/src/handlers/` | `approvals.ts`, `audit.ts`, `tenant-settings.ts`, `branches.ts`, `lookups.ts`, `reference-lists.ts`, `holidays.ts`; `session.ts` counts approvals from the store |
-| `web/packages/ui/src/components/form/` (new) | `button.tsx`, `field.tsx`, `text-input.tsx`, `select-input.tsx`, `checkbox.tsx`, `textarea.tsx`, `dialog.tsx`, `sheet.tsx` |
 | `web/packages/ui/src/components/sacco/` | `change-diff.tsx`, `pending-change-banner.tsx`, `decision-dialog.tsx`, `audit-history.tsx` |
 | `web/apps/staff/lib/query/` (new) | `provider.tsx`, `api-problem.ts`, `mutations.ts`, `table-url-state.ts` |
 | `web/apps/staff/lib/format-change.ts` | Turns a `FieldChange` into display text (labels, codes, dates, rates, weekdays) |
@@ -104,7 +103,7 @@ it("tenant admin edits settings, manager approves them, and no role holds both",
 
 **Files:** Subframe project 366eb3f00057. Canvases: "Maker-checker components", "Approvals", "Settings".
 
-- [ ] **Step 1:** Components, reusing the existing theme and components: `ChangeDiff` (field | current | proposed, changed values emphasised, wraps on phones), `PendingChangeBanner` (warning tone, "Waiting for approval since …, submitted by …", link), `DecisionDialog` (approve with optional comment; return or reject with required reason), `AuditHistory` sheet (entries newest first: when, who, action, IP, compact diff, "Load more"). Add `Button` (primary/secondary/ghost/danger), `Checkbox`, `Textarea`, `Dialog` to the component sheet if missing.
+- [ ] **Step 1:** Components, reusing the existing theme and components: `ChangeDiff` (field | current | proposed, changed values emphasised, wraps on phones), `PendingChangeBanner` (warning tone, "Waiting for approval since …, submitted by …", link), `DecisionDialog` (approve with optional comment; return or reject with required reason), `AuditHistory` sheet (entries newest first: when, who, action, IP, compact diff, "Load more"). Add `Checkbox`, `Textarea` and `Dialog` to the component sheet if missing, styled like the shadcn base-nova primitives the code now uses.
 - [ ] **Step 2:** "Approvals" pages: inbox (tabs To decide / Submitted by me / All; filters; page-number table), change request (header, facts, diff, decision area), own-change view (notice, no buttons), decided view. Amharic variants of the inbox and change request; phone variant of the change request.
 - [ ] **Step 3:** "Settings" pages: settings index (section list with one-line descriptions), organisation (read-only profile block plus sections: Calendar and dates, Money and interest, Taxes and reserves, Language; pending banner state), branches list, branch record (with banner and History), branch form, reference lists (list picker plus items table plus item dialog, KYC and collateral extra columns), holidays (year switcher, table, dialog, the tenant's shift rule shown). Amharic variant of the branch form and organisation page; phone variant of the branches list.
 - [ ] **Step 4:** Screenshot every page, fix obvious problems, `open_subframe`, send the owner the links. **Tasks 6–11 wait for the owner's approval of these designs**; Tasks 3–5 go ahead meanwhile.
@@ -190,12 +189,11 @@ it("the manager sees 3 approvals waiting, the credit committee 0", async () => {
 
 ### Task 5: Form primitives and data layer
 
-**Files:** Create `web/packages/ui/src/components/form/*` (see File Structure) + `form.test.tsx` + `form.stories.tsx`, exported as `@sacco/ui/form/*`; `web/apps/staff/lib/query/*` + tests. Modify the `components/locale-switcher.tsx` and staff root layout (wrap in `QueryProvider`). Add dependencies `@tanstack/react-query`, `react-hook-form`, `zod`, `@hookform/resolvers` to `apps/staff`.
+**Files:** Create `web/apps/staff/lib/query/*` + tests, and `web/packages/ui/src/components/sacco/form-field.tsx` + test (a thin wrapper over the shadcn `Field` parts). Modify the `components/locale-switcher.tsx` and staff root layout (wrap in `QueryProvider`). Add dependencies `@tanstack/react-query`, `react-hook-form`, `zod`, `@hookform/resolvers` to `apps/staff`.
 
 **Interfaces:**
-- `Button({ variant: "primary"|"secondary"|"ghost"|"danger" = "primary", size: "sm"|"md" = "md", loading?: boolean, ...button })`: shows a spinner and stays the same width while loading; never truncates.
-- `Field({ label, hint?, error?, required?, children(props: { id, "aria-describedby", "aria-invalid" }) })`: wires the label, hint and error ids. `TextInput`, `SelectInput({ options: { value, label }[] })` (native `select`), `Checkbox`, `Textarea({ maxLength })` with a character count.
-- `Dialog({ open, onOpenChange, title, description?, children, footer })` and `Sheet({ side: "right", … })` on Base UI Dialog: focus trap, Escape closes, focus returns to the trigger.
+- Buttons, inputs, selects, checkboxes, textareas, dialogs and sheets are the shadcn primitives (`Button`, `Input`, `Select`, `Checkbox`, `Textarea`, `Dialog`, `AlertDialog`, `Sheet`, `Spinner`). A pending submit shows `Spinner` inside the `Button` with `disabled` and `aria-busy`, keeping its label.
+- `FormField({ label, hint?, error?, required?, children(props: { id, "aria-describedby", "aria-invalid" }) })` in `sacco/form-field.tsx` composes `Field`, `FieldLabel`, `FieldDescription` and `FieldError` and wires the ids to the control.
 - `class ApiProblem extends Error { status: number; code: string; fieldErrors: Record<string, string[]> }`; `unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T` throws `ApiProblem`; `readEtag(response): string | null`.
 - `QueryBoundary({ query, isEmpty?(data): boolean, empty: ReactNode, skeleton?: ReactNode, children(data) })` renders a skeleton while loading, `ProblemAlert` with a Retry button on error, `empty` when `isEmpty`, otherwise `children`. Every screen in Tasks 7–11 uses it for its loading, error and empty states.
 - `useChangeSubmission<TBody>(send: (body: TBody, headers: { "Idempotency-Key": string; "If-Match"?: string }) => Promise<ChangeRequestRef>, options: { etag?: string | null })` → `{ submit(body): Promise<ChangeRequestRef>; state: "idle"|"submitting"|"sent"|"stale"|"error"; problem: ApiProblem | null }`. It keeps one idempotency key until a success; maps `412` → `"stale"`; and maps field errors onto react-hook-form via `applyProblemToForm(problem, setError)` (unknown fields → `root`).
@@ -211,10 +209,8 @@ it("field errors from the API land on their fields; unknown ones on the form", (
 it("table state round-trips through the URL", () => {});
 it("the language switch keeps ?page=2&status=ACTIVE", () => {});
 it("QueryBoundary shows a skeleton, then the problem with Retry, then the empty state", async () => {});
-// form.test.tsx
-it("Field connects label, hint and error to the input", () => {});
-it("Dialog traps focus, closes on Escape and returns focus to its trigger", async () => {});
-it("a loading Button is disabled, announces busy and keeps its label", () => {});
+// form-field.test.tsx
+it("FormField connects label, hint and error to the control", () => {});
 ```
 - [ ] **Step 2:** → FAIL. **Step 3:** Implement. **Step 4:** Unit tests, Storybook build → PASS. **Step 5:** Commit; copy.
 
