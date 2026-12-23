@@ -16,6 +16,7 @@ export const STATUS_CODES = {
   guarantorConsent: ["PENDING", "ACCEPTED", "DECLINED"], // docs/05 loan_guarantors.consent_status
   guarantor: ["ACTIVE", "RELEASED", "REPLACED", "INVOKED"], // docs/05 loan_guarantors.status
   approval: ["PENDING", "APPROVED", "REJECTED", "RETURNED"], // maker-checker
+  record: ["PENDING_APPROVAL", "ACTIVE", "INACTIVE"], // settings records (branches, reference items, holidays)
 } as const;
 
 export type StatusKind = keyof typeof STATUS_CODES;
@@ -36,6 +37,7 @@ export const STATUS_TONES: { [K in StatusKind]: Record<StatusCode<K>, Tone> } = 
   guarantorConsent: { PENDING: "warning", ACCEPTED: "success", DECLINED: "danger" },
   guarantor: { ACTIVE: "success", RELEASED: "neutral", REPLACED: "neutral", INVOKED: "danger" },
   approval: { PENDING: "warning", APPROVED: "success", REJECTED: "danger", RETURNED: "neutral" },
+  record: { PENDING_APPROVAL: "warning", ACTIVE: "success", INACTIVE: "neutral" },
 };
 
 /** The tone for a status; a code the UI doesn't know yet is neutral. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addEthiopianMonths, ethiopianMonthGrid, WEEKDAY_NAMES } from "./index";
+import { addEthiopianMonths, ethiopianMonthGrid, WEEKDAY_NAMES, WEEKDAY_NAMES_LONG } from "./index";
 
 describe("ethiopianMonthGrid", () => {
   it("lays out Tahsas 2019 from Thursday 10 Dec 2026", () => {
@@ -36,3 +36,12 @@ describe("WEEKDAY_NAMES", () => {
     expect(WEEKDAY_NAMES.am).toHaveLength(7);
   });
 });
+
+describe("long weekday names", () => {
+  it("start on Sunday in both languages", () => {
+    expect(WEEKDAY_NAMES_LONG.en[1]).toBe("Monday");
+    expect(WEEKDAY_NAMES_LONG.am[6]).toBe("ቅዳሜ");
+    expect(WEEKDAY_NAMES_LONG.en).toHaveLength(7);
+  });
+});
+
