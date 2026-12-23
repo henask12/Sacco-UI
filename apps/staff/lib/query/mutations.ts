@@ -10,7 +10,7 @@ export type SubmissionState = "idle" | "submitting" | "sent" | "stale" | "error"
 
 /**
  * Sends a settings change for approval. One Idempotency-Key per submission, kept across retries
- * until the API accepts it, so a double click or a retry never makes two change requests.
+ * after no answer or a 5xx, so a retry never makes two change requests; a new key after any answer.
  * A 412 means someone else changed the record: the state becomes "stale" and the form keeps its values.
  */
 export function useChangeSubmission<TBody>(
@@ -34,10 +34,15 @@ export function useChangeSubmission<TBody>(
         setState("sent");
         return ref;
       } catch (error) {
-        const p = error instanceof ApiProblem ? error : null;
+        // No answer (offline, connection dropped) becomes a problem the screen can show; the key stays,
+        // because the request may or may not have arrived and a retry must not create a second change.
+        const p = error instanceof ApiProblem ? error : new ApiProblem({ status: 0, code: "NETWORK_ERROR", title: error instanceof Error ? error.message : "Network error" });
+        // The API answered (4xx): it stores that answer under the key (docs/13 §8), so the next,
+        // corrected submission needs a new key. 5xx and no answer keep it for a safe retry.
+        if (p.status >= 400 && p.status < 500) key.current = null;
         setProblem(p);
-        setState(p?.status === 412 ? "stale" : "error");
-        throw error;
+        setState(p.status === 412 ? "stale" : "error");
+        throw p;
       }
     },
     [send, options.etag],

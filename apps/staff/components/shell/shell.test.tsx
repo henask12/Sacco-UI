@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -101,6 +101,15 @@ describe("AppShell", () => {
     expect(link.getAttribute("href")).toMatch(/\/approvals$/);
     // The accessible name starts with the visible word, so voice control finds it (WCAG 2.5.3).
     expect(link).not.toHaveAttribute("aria-label");
+  });
+
+  it("the phone menu links to Approvals with the waiting count", async () => {
+    render(withIntl("en", <AppShell session={session} locale="en" calendar="ethiopian" sampleData={false}>content</AppShell>));
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    const sheet = await screen.findByRole("dialog");
+    const link = within(sheet).getByRole("link", { name: /^Approvals/ });
+    expect(link.getAttribute("href")).toMatch(/\/approvals$/);
+    expect(link).toHaveTextContent("3");
   });
 
   it("hides the approvals count from users who cannot approve", () => {

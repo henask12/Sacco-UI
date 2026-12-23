@@ -151,6 +151,20 @@ test.describe("branches", () => {
     await expect(page.getByRole("row").filter({ hasText: "KAZANCHIS" }).getByText("Active", { exact: true })).toBeVisible();
   });
 
+  test("a branch code already in use can be corrected and sent again", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await page.goto("/en/settings/branches/new");
+    await page.getByRole("textbox", { name: "Code" }).fill("BOLE");
+    await page.getByRole("textbox", { name: "Name (English)" }).fill("Bole East");
+    await page.getByRole("textbox", { name: "Name (Amharic)" }).fill("ምሥራቅ ቦሌ");
+    await choose(page, "Region", "Addis Ababa");
+    await page.getByRole("button", { name: "Submit for approval" }).click();
+    await expect(page.getByText("Another branch already uses this code.")).toBeVisible();
+    await page.getByRole("textbox", { name: "Code" }).fill("BOLE-EAST");
+    await page.getByRole("button", { name: "Submit for approval" }).click();
+    await expect(page.getByText("Sent for approval. Nothing changes until another user approves it.")).toBeVisible();
+  });
+
   test("approving the seeded Gerji request makes the branch Active", async ({ page, context, baseURL }) => {
     await signInAs(context, baseURL!, "MANAGER");
     await page.goto("/en/approvals");

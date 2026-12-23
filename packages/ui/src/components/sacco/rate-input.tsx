@@ -10,12 +10,14 @@ export interface RateInputProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   value: string;
   onChange(value: string): void;
   invalid?: boolean;
+  /** Called with true while the text on screen can't be read as a rate, false once it can (or is empty). */
+  onTextInvalid?(invalid: boolean): void;
 }
 
 const display = (value: string) => (value ? rateToPercent(value) : "");
 
 /** Interest or fee rate typed as a percentage, stored as a fraction (docs/03 rounding rules). */
-export function RateInput({ value, onChange, invalid, className, onBlur, disabled, ...rest }: RateInputProps) {
+export function RateInput({ value, onChange, invalid, onTextInvalid, className, onBlur, disabled, ...rest }: RateInputProps) {
   const [draft, setDraft] = useState({ text: display(value), value, bad: false });
   if (value !== draft.value) setDraft({ text: display(value), value, bad: false });
 
@@ -34,6 +36,7 @@ export function RateInput({ value, onChange, invalid, className, onBlur, disable
           const text = event.target.value;
           if (text.trim() === "") {
             setDraft({ text, value: "", bad: false });
+            onTextInvalid?.(false);
             onChange("");
             return;
           }
@@ -41,10 +44,12 @@ export function RateInput({ value, onChange, invalid, className, onBlur, disable
           if (!fraction) {
             // Invalid text clears the held value, so the form can never submit a different amount than shown.
             setDraft({ text, value: "", bad: true });
+            onTextInvalid?.(true);
             onChange("");
             return;
           }
           setDraft({ text, value: fraction, bad: false });
+          onTextInvalid?.(false);
           onChange(fraction);
         }}
         onBlur={(event) => {

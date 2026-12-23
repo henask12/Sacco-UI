@@ -11,7 +11,7 @@ import { PageHeader } from "@sacco/ui/sacco/page-header";
 import { RateInput } from "@sacco/ui/sacco/rate-input";
 import { StatusBadge } from "@sacco/ui/sacco/status-badge";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useId, type ReactNode } from "react";
+import { useCallback, useId, useState, type ReactNode } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { DualDate } from "@/components/dates";
@@ -173,13 +173,15 @@ function OrganisationForm({ settings, etag, reload }: { settings: TenantSettings
       form.reset(toValues(settings), { keepDirtyValues: false });
       reload();
     } catch (error) {
-      if (error instanceof ApiProblem && error.status !== 412) {
+      if (error instanceof ApiProblem && Object.keys(error.fieldErrors).length > 0) {
         applyProblemToForm(error, (name, e) => form.setError((name === "fiscalYearStart" ? "fiscalDay" : name) as never, e), [...FIELDS, "fiscalYearStart"]);
       }
     }
   });
 
-  const err = (name: keyof Values) => form.formState.errors[name]?.message as string | undefined;
+  // RateInput hands "" up for text it can't read; for an optional rate "" means "not applied", so unreadable text must block the submit.
+  const [unreadable, setUnreadable] = useState<Partial<Record<keyof Values, boolean>>>({});
+  const err = (name: keyof Values) => (form.formState.errors[name]?.message as string | undefined) ?? (unreadable[name] ? t("problems.rateRange") : undefined);
   const select = (name: keyof Values, codes: readonly string[], group: string) => (
     <FormField label={label(name)} error={err(name)}>
       {(p) => (
@@ -197,7 +199,17 @@ function OrganisationForm({ settings, etag, reload }: { settings: TenantSettings
         <Controller
           control={form.control}
           name={name}
-          render={({ field }) => <RateInput {...p} value={String(field.value)} onChange={field.onChange} onBlur={field.onBlur} disabled={disabled} invalid={!!err(name)} />}
+          render={({ field }) => (
+            <RateInput
+              {...p}
+              value={String(field.value)}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              onTextInvalid={(bad) => setUnreadable((u) => ({ ...u, [name]: bad }))}
+              disabled={disabled}
+              invalid={!!err(name)}
+            />
+          )}
         />
       )}
     </FormField>
@@ -209,7 +221,7 @@ function OrganisationForm({ settings, etag, reload }: { settings: TenantSettings
   const tenantName = locale === "am" ? p.nameAm : p.nameEn;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
+    <form onSubmit={(e) => (Object.values(unreadable).some(Boolean) ? e.preventDefault() : void onSubmit(e))} noValidate className="flex flex-col gap-6">
       <PageHeader
         title={t("settings.organisation")}
         breadcrumbs={[{ label: t("settings.title"), href: "/settings" }, { label: t("settings.organisation") }]}
@@ -353,7 +365,7 @@ function OrganisationForm({ settings, etag, reload }: { settings: TenantSettings
       </Section>
 
       <div className="flex justify-end border-t border-border pt-4">
-        <Button type="submit" disabled={disabled} aria-busy={submission.state === "submitting"}>
+        <Button type="submit" disabled={disabled || !form.formState.isDirty} aria-busy={submission.state === "submitting"}>
           {submission.state === "submitting" ? <Spinner /> : null}
           {t("change.submit")}
         </Button>

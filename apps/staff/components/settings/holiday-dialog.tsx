@@ -77,7 +77,7 @@ function HolidayForm({ holiday, etag = null, reload, onSent }: { holiday?: Holid
       await submission.submit({ date: v.date, nameEn: v.nameEn.trim(), nameAm: v.nameAm.trim(), recurrence: v.recurrence });
       onSent();
     } catch (error) {
-      if (error instanceof ApiProblem && error.status !== 412) applyProblemToForm(error, (name, e) => form.setError(name as keyof Values, e), FIELDS);
+      if (error instanceof ApiProblem && Object.keys(error.fieldErrors).length > 0) applyProblemToForm(error, (name, e) => form.setError(name as keyof Values, e), FIELDS);
     }
   });
   const err = (name: keyof Values) => form.formState.errors[name]?.message;
@@ -91,6 +91,7 @@ function HolidayForm({ holiday, etag = null, reload, onSent }: { holiday?: Holid
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
       <SubmissionNotice state={submission.state === "sent" ? "idle" : submission.state} problem={submission.problem} onReload={() => (submission.reset(), reload?.())} />
       {locked ? <p className="text-sm text-muted-foreground">{t("change.locked")}</p> : null}
+      {form.formState.errors.root?.server ? <p className="text-sm text-destructive">{form.formState.errors.root.server.message}</p> : null}
       <div className="flex flex-col gap-1.5">
         <Controller
           control={form.control}
@@ -123,7 +124,7 @@ function HolidayForm({ holiday, etag = null, reload, onSent }: { holiday?: Holid
       </FormField>
       <DialogFooter>
         <DialogClose render={<Button type="button" variant="ghost" />}>{t("common.cancel")}</DialogClose>
-        <Button type="submit" disabled={busy || locked} aria-busy={busy}>
+        <Button type="submit" disabled={busy || locked || (holiday !== undefined && !form.formState.isDirty)} aria-busy={busy}>
           {busy ? <Spinner /> : null}
           {t("change.submit")}
         </Button>

@@ -1144,6 +1144,15 @@ export interface operations {
                 };
             };
             412: components["responses"]["PreconditionFailed"];
+            /** @description MD_NO_CHANGES */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             428: components["responses"]["PreconditionRequired"];
         };
     };
@@ -1290,7 +1299,7 @@ export interface operations {
                 };
             };
             412: components["responses"]["PreconditionFailed"];
-            /** @description MD_CODE_LOCKED */
+            /** @description MD_CODE_LOCKED or MD_NO_CHANGES */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1534,7 +1543,7 @@ export interface operations {
                 };
             };
             412: components["responses"]["PreconditionFailed"];
-            /** @description MD_CODE_LOCKED */
+            /** @description MD_CODE_LOCKED or MD_NO_CHANGES */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1866,6 +1875,15 @@ export interface operations {
                 };
             };
             412: components["responses"]["PreconditionFailed"];
+            /** @description MD_NO_CHANGES */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             428: components["responses"]["PreconditionRequired"];
         };
     };

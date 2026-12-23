@@ -450,6 +450,8 @@ How to review: correct the Amharic column where needed, and add a note in Contex
 | problems.APR_SELF_APPROVAL | You can't approve your own change. | የራስዎን ለውጥ ማጽደቅ አይችሉም። | API error | draft |
 | problems.APR_ALREADY_DECIDED | Someone else has already decided this request. | ይህ ጥያቄ በሌላ ሰው ተወስኗል። | API error | draft |
 | problems.APR_COMMENT_REQUIRED | A reason is required. | ምክንያት ያስፈልጋል። | API error, validation | draft |
+| problems.NETWORK_ERROR | Could not reach the server. Check the connection and try again; it will not be sent twice. | ከአገልጋዩ ጋር መገናኘት አልተቻለም። ግንኙነቱን አረጋግጠው እንደገና ይሞክሩ፤ ሁለት ጊዜ አይላክም። | Submit failed before any answer | draft |
+| problems.MD_NO_CHANGES | Nothing has changed. | ምንም የተለወጠ ነገር የለም። | Submit without changes | draft |
 | problems.MD_CHANGE_PENDING | A change is already waiting for approval. | ለውጥ ቀደም ሲል ማጽደቅ እየጠበቀ ነው። | API error | draft |
 | problems.MD_CODE_LOCKED | This code is in use and can't change. | ይህ ኮድ በጥቅም ላይ ስለሆነ መለወጥ አይቻልም። | API error | draft |
 | problems.BR_CODE_TAKEN | Another branch already uses this code. | ይህን ኮድ ሌላ ቅርንጫፍ ይጠቀምበታል። | API error | draft |

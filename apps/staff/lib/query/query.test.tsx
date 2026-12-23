@@ -54,6 +54,35 @@ describe("useChangeSubmission", () => {
     expect(result.current.problem?.code).toBe("PRECONDITION_FAILED");
     expect(typed).toEqual({ name: "Gerji branch" });
   });
+
+  it("uses a new Idempotency-Key after the API answered with an error, and keeps it after a network failure", async () => {
+    const keys: string[] = [];
+    const answers: unknown[] = [new TypeError("network down"), new ApiProblem({ status: 409, code: "BR_CODE_TAKEN", title: "Taken" }), REF];
+    const send = vi.fn(async (_body: { code: string }, headers: { "Idempotency-Key": string }) => {
+      keys.push(headers["Idempotency-Key"]);
+      const next = answers.shift();
+      if (next instanceof Error) throw next;
+      return next as typeof REF;
+    });
+    const { result } = renderHook(() => useChangeSubmission(send));
+    await act(async () => void (await result.current.submit({ code: "BOLE" }).catch(() => undefined)));
+    await act(async () => void (await result.current.submit({ code: "BOLE" }).catch(() => undefined)));
+    await act(async () => void (await result.current.submit({ code: "BOLE-2" })));
+    // Network failure: nothing is known to have arrived, so the retry reuses the key.
+    expect(keys[1]).toBe(keys[0]);
+    // The API answered 409 and stores that answer under the key; the corrected body needs a new key.
+    expect(keys[2]).not.toBe(keys[1]);
+  });
+
+  it("a network failure becomes a NETWORK_ERROR problem the screen can show", async () => {
+    const send = vi.fn(async () => {
+      throw new TypeError("Failed to fetch");
+    });
+    const { result } = renderHook(() => useChangeSubmission(send));
+    await act(async () => void (await result.current.submit({}).catch(() => undefined)));
+    expect(result.current.state).toBe("error");
+    expect(result.current.problem).toMatchObject({ status: 0, code: "NETWORK_ERROR" });
+  });
 });
 
 describe("ApiProblem", () => {
@@ -89,6 +118,37 @@ describe("table state in the URL", () => {
 });
 
 describe("QueryBoundary", () => {
+  it("QueryBoundary keeps the data on screen when a later refetch fails", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    let fail = false;
+    let refetch: () => void = () => undefined;
+    function Screen() {
+      const query = useQuery({
+        queryKey: ["kept"],
+        queryFn: async () => {
+          if (fail) throw new ApiProblem({ status: 0, code: "NETWORK_ERROR", title: "Offline" });
+          return ["Bole"];
+        },
+      });
+      refetch = () => void query.refetch();
+      return <QueryBoundary query={query}>{(d) => <input aria-label="Name" defaultValue={d[0]} />}</QueryBoundary>;
+    }
+    render(
+      <QueryClientProvider client={client}>
+        <NextIntlClientProvider locale="en" messages={en}>
+          <Screen />
+        </NextIntlClientProvider>
+      </QueryClientProvider>,
+    );
+    const input = await screen.findByRole("textbox", { name: "Name" });
+    fireEvent.change(input, { target: { value: "Bole Main" } });
+    fail = true;
+    await act(async () => refetch());
+    await waitFor(() => expect(screen.getByText("This could not be loaded.")).toBeInTheDocument());
+    // The form and what the user typed are still there.
+    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Bole Main");
+  });
+
   it("QueryBoundary shows a skeleton, then the problem with Retry, then the empty state", async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     let fail = true;

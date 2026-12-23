@@ -65,7 +65,7 @@ export function AppShell({ session, locale, calendar, sampleData, children }: Ap
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 md:px-6">
           <div className="flex min-w-0 items-center gap-3 lg:gap-5">
-            <MobileNav permissions={session.permissions} header={tenantMark} switches={switches} />
+            <MobileNav permissions={session.permissions} header={tenantMark} switches={switches} approvalsCount={canApprove ? session.pendingApprovalsCount : null} />
             <div className="flex min-w-0 items-center gap-2">
               <Building2 aria-hidden className="size-4 shrink-0 text-muted-foreground max-sm:hidden" />
               <span title={t("shell.branch", { name: branchName })} className="truncate text-sm font-semibold">{t("shell.branch", { name: branchName })}</span>

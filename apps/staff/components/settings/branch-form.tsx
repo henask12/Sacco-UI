@@ -118,7 +118,7 @@ function BranchForm({ branch, etag = null, reload }: { branch?: BranchRecord; et
         reload?.();
       }
     } catch (error) {
-      if (error instanceof ApiProblem && error.status !== 412) applyProblemToForm(error, (name, e) => form.setError(name as keyof Values, e), FIELDS);
+      if (error instanceof ApiProblem && Object.keys(error.fieldErrors).length > 0) applyProblemToForm(error, (name, e) => form.setError(name as keyof Values, e), FIELDS);
     }
   });
 
@@ -201,7 +201,7 @@ function BranchForm({ branch, etag = null, reload }: { branch?: BranchRecord; et
           <Link href={branch ? `/settings/branches/${branch.id}` : "/settings/branches"} className="inline-flex h-9 items-center rounded-md px-4 text-sm font-semibold hover:bg-muted">
             {t("common.cancel")}
           </Link>
-          <Button type="submit" disabled={disabled} aria-busy={submission.state === "submitting"}>
+          <Button type="submit" disabled={disabled || (editing && !form.formState.isDirty)} aria-busy={submission.state === "submitting"}>
             {submission.state === "submitting" ? <Spinner /> : null}
             {t("change.submit")}
           </Button>

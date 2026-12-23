@@ -63,8 +63,15 @@ export async function idempotent(ctx: Ctx, run: () => Response | Promise<Respons
   if (!key) throw new MockProblem(400, "VALIDATION_FAILED", "Idempotency-Key is required", { "Idempotency-Key": ["Required"] });
   const id = `${ctx.request.method} ${new URL(ctx.request.url).pathname} ${key}`;
   const seen = ctx.sb.idempotency.get(id);
-  if (seen) return HttpResponse.json(seen.body as never, { status: seen.status });
-  const response = await run();
+  if (seen) return HttpResponse.json(seen.body as never, { status: seen.status, headers: seen.status >= 400 ? { "content-type": "application/problem+json" } : undefined });
+  let response: Response;
+  try {
+    response = await run();
+  } catch (error) {
+    // An error answer is stored under the key as well (docs/13 §8): a repeat returns the same 4xx.
+    if (!(error instanceof MockProblem) || error.status >= 500) throw error;
+    response = problemWithErrors(error.status, error.code, error.message, error.errors);
+  }
   if (response.status < 500) ctx.sb.idempotency.set(id, { status: response.status, body: await response.clone().json() });
   return response;
 }

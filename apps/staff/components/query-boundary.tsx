@@ -33,7 +33,7 @@ export function QueryBoundary<T>({
         </div>
       )
     );
-  if (query.isError) {
+  if (query.isError && query.data === undefined) {
     const p = query.error instanceof ApiProblem ? query.error : new ApiProblem({ status: 0, code: "NETWORK_ERROR", title: t("loadFailed") });
     return (
       <ProblemAlert
@@ -47,6 +47,24 @@ export function QueryBoundary<T>({
       />
     );
   }
-  if (isEmpty?.(query.data)) return <>{empty}</>;
-  return <>{children(query.data)}</>;
+  // A failed refetch keeps what is on screen (a form keeps its typed values) and shows the problem above it.
+  // The alert slot is always present so the content below never changes position and never remounts.
+  const data = query.data as T;
+  const p = query.isError ? (query.error instanceof ApiProblem ? query.error : new ApiProblem({ status: 0, code: "NETWORK_ERROR", title: t("loadFailed") })) : null;
+  return (
+    <>
+      {p ? (
+        <ProblemAlert
+          problem={{ status: p.status || 500, code: p.code, title: t("loadFailed"), traceId: p.traceId }}
+          codeLabel={t("errorCode")}
+          action={
+            <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
+              {t("retry")}
+            </Button>
+          }
+        />
+      ) : null}
+      {isEmpty?.(data) ? empty : children(data)}
+    </>
+  );
 }

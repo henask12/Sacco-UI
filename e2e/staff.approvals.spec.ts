@@ -108,3 +108,13 @@ test("a user without approvals.view gets the no-permission message", async ({ pa
   await page.goto("/en/approvals");
   await expect(page.getByText("You can't open this page")).toBeVisible();
 });
+
+test("on a phone the menu leads to the approvals inbox", async ({ page, context, baseURL }) => {
+  await signInAs(context, baseURL!, "MANAGER");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/en");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: /^Approvals/ }).click();
+  await expect(page.getByRole("heading", { name: "Approvals", level: 1 })).toBeVisible();
+  await expect(page.getByRole("table").getByRole("link", { name: "Gerji" })).toBeVisible();
+});

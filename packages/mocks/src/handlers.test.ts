@@ -40,6 +40,35 @@ async function decide(sandbox: string, role: string, id: string, decision: "appr
 }
 
 describe("Module 1a sample data", () => {
+  it("a replayed Idempotency-Key returns the stored error answer too (docs/13 §8)", async () => {
+    const sb = newSandbox();
+    const key = crypto.randomUUID();
+    const body = await withRegion(sb);
+    const api = as("TENANT_ADMIN", sb);
+    const first = await api.POST("/api/v1/branches", { params: { header: { "Idempotency-Key": key } }, body: { ...body, code: "BOLE" } });
+    expect(first.response.status).toBe(409);
+    const replay = await api.POST("/api/v1/branches", { params: { header: { "Idempotency-Key": key } }, body: { ...body, code: "BOLE-2" } });
+    expect(replay.response.status).toBe(409);
+    expect(replay.error).toMatchObject({ code: "BR_CODE_TAKEN" });
+  });
+
+  it("an update that changes nothing answers 422 MD_NO_CHANGES and locks nothing", async () => {
+    const sb = newSandbox();
+    const api = as("TENANT_ADMIN", sb);
+    const read = await api.GET("/api/v1/tenant-settings");
+    const s = read.data!;
+    const input = {
+      displayCalendar: s.displayCalendar, fiscalYearStart: s.fiscalYearStart, scheduleCalendar: s.scheduleCalendar, roundingMode: s.roundingMode,
+      dayCountBasis: s.dayCountBasis, workingDays: s.workingDays, holidayShiftRule: s.holidayShiftRule, accountingBasis: s.accountingBasis,
+      defaultLanguage: s.defaultLanguage, withholdingTaxOnInterest: s.withholdingTaxOnInterest, withholdingTaxOnDividend: s.withholdingTaxOnDividend,
+      statutoryReserveRate: s.statutoryReserveRate, loanableFundsCapRate: s.loanableFundsCapRate,
+    };
+    const { response, error } = await api.PUT("/api/v1/tenant-settings", { params: { header: { "If-Match": read.response.headers.get("etag")! } }, body: input });
+    expect(response.status).toBe(422);
+    expect(error).toMatchObject({ code: "MD_NO_CHANGES" });
+    expect((await api.GET("/api/v1/tenant-settings")).data!.pendingChange).toBeNull();
+  });
+
   it("reads one holiday with an ETag, and a change sent with it is accepted", async () => {
     const sb = newSandbox();
     const api = as("TENANT_ADMIN", sb);

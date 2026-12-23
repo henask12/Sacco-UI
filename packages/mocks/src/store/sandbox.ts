@@ -234,6 +234,7 @@ export function proposeUpdate<T>(sb: Sandbox, entityType: ChangeEntityType, coll
   const record = getOr404(collection, id);
   assertNoPending(record);
   const changes = diffFields(entityType, asRecord(record.data), asRecord(next), (f, v) => sb.labelOf(f, v));
+  if (changes.length === 0) throw new MockProblem(422, "MD_NO_CHANGES", "Nothing has changed");
   const ref = submitChange(sb, {
     entityType, entityId: id, entityLabel: label, action: "UPDATE", actor, at, changes,
     apply: () => Object.assign(record, { data: next, pendingChangeId: null, version: record.version + 1 }),

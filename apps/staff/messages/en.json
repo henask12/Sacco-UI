@@ -415,6 +415,8 @@
     "required": "Required",
     "invalidCode": "Use capital letters, digits and hyphens.",
     "invalidPhone": "Enter 9 to 13 digits, optionally starting with +.",
-    "rateRange": "Enter a value from 0 to 100%."
+    "rateRange": "Enter a value from 0 to 100%.",
+    "NETWORK_ERROR": "Could not reach the server. Check the connection and try again; it will not be sent twice.",
+    "MD_NO_CHANGES": "Nothing has changed."
   }
 }

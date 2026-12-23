@@ -84,9 +84,27 @@ describe("OrganisationSettings", () => {
     expect(screen.getByRole("button", { name: "Submit for approval" })).toBeDisabled();
   });
 
+  it("keeps Submit disabled until something changes", async () => {
+    renderForm();
+    await screen.findByRole("checkbox", { name: "Sunday" });
+    expect(screen.getByRole("button", { name: "Submit for approval" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Sunday" }));
+    expect(screen.getByRole("button", { name: "Submit for approval" })).toBeEnabled();
+  });
+
+  it("does not send unreadable text in an optional rate as 'not applied'", async () => {
+    renderForm();
+    await screen.findByRole("checkbox", { name: "Sunday" });
+    fireEvent.change(screen.getByRole("textbox", { name: "Withholding tax on interest" }), { target: { value: "abc" } });
+    fireEvent.click(screen.getByRole("button", { name: "Submit for approval" }));
+    expect(await screen.findByText("Enter a value from 0 to 100%.")).toBeInTheDocument();
+    expect(put).not.toHaveBeenCalled();
+  });
+
   it("sends an empty withholding tax as null (not applied)", async () => {
     renderForm();
     await screen.findByRole("checkbox", { name: "Sunday" });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Sunday" }));
     fireEvent.click(screen.getByRole("button", { name: "Submit for approval" }));
     await waitFor(() => expect(put).toHaveBeenCalled());
     expect(put.mock.calls[0]![0]).toMatchObject({ withholdingTaxOnInterest: null, withholdingTaxOnDividend: null, statutoryReserveRate: "0.300000" });

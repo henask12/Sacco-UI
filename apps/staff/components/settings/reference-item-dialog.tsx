@@ -10,7 +10,7 @@ import { Spinner } from "@sacco/ui/components/spinner";
 import { FormField } from "@sacco/ui/sacco/form-field";
 import { RateInput } from "@sacco/ui/sacco/rate-input";
 import { useTranslations } from "next-intl";
-import { useCallback, useId } from "react";
+import { useCallback, useId, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { QueryBoundary } from "@/components/query-boundary";
@@ -107,10 +107,11 @@ function ItemForm({ list, item, etag = null, reload, onSent }: { list: Reference
       await submission.submit(toInput(list, values));
       onSent();
     } catch (error) {
-      if (error instanceof ApiProblem && error.status !== 412) applyProblemToForm(error, (name, e) => form.setError(name as keyof Values, e), FIELDS);
+      if (error instanceof ApiProblem && Object.keys(error.fieldErrors).length > 0) applyProblemToForm(error, (name, e) => form.setError(name as keyof Values, e), FIELDS);
     }
   });
-  const err = (name: keyof Values) => form.formState.errors[name]?.message;
+  const [haircutUnreadable, setHaircutUnreadable] = useState(false);
+  const err = (name: keyof Values) => form.formState.errors[name]?.message ?? (name === "defaultHaircutRate" && haircutUnreadable ? t("problems.rateRange") : undefined);
   const text = (name: "code" | "nameEn" | "nameAm" | "sortOrder", extra: { hint?: string; disabled?: boolean; upper?: boolean; number?: boolean } = {}) => (
     <FormField label={label(name)} hint={extra.hint} error={err(name)} required>
       {(p) => (
@@ -153,9 +154,10 @@ function ItemForm({ list, item, etag = null, reload, onSent }: { list: Reference
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <form onSubmit={(e) => (haircutUnreadable ? e.preventDefault() : void onSubmit(e))} noValidate className="flex flex-col gap-4">
       <SubmissionNotice state={submission.state === "sent" ? "idle" : submission.state} problem={submission.problem} onReload={() => (submission.reset(), reload?.())} />
       {locked ? <p className="text-sm text-muted-foreground">{t("change.locked")}</p> : null}
+      {form.formState.errors.root?.server ? <p className="text-sm text-destructive">{form.formState.errors.root.server.message}</p> : null}
       {text("code", { upper: true, disabled: item?.codeInUse, hint: item?.codeInUse ? t("problems.MD_CODE_LOCKED") : undefined })}
       {text("nameEn")}
       {text("nameAm")}
@@ -172,14 +174,24 @@ function ItemForm({ list, item, etag = null, reload, onSent }: { list: Reference
             <Controller
               control={form.control}
               name="defaultHaircutRate"
-              render={({ field }) => <RateInput {...p} value={field.value} onChange={field.onChange} onBlur={field.onBlur} disabled={busy || locked} invalid={!!err("defaultHaircutRate")} />}
+              render={({ field }) => (
+                <RateInput
+                  {...p}
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  onTextInvalid={setHaircutUnreadable}
+                  disabled={busy || locked}
+                  invalid={!!err("defaultHaircutRate")}
+                />
+              )}
             />
           )}
         </FormField>
       ) : null}
       <DialogFooter>
         <DialogClose render={<Button type="button" variant="ghost" />}>{t("common.cancel")}</DialogClose>
-        <Button type="submit" disabled={busy || locked} aria-busy={busy}>
+        <Button type="submit" disabled={busy || locked || (item !== undefined && !form.formState.isDirty)} aria-busy={busy}>
           {busy ? <Spinner /> : null}
           {t("change.submit")}
         </Button>

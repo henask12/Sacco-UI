@@ -551,6 +551,16 @@
           },
           "428": {
             "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "422": {
+            "description": "MD_NO_CHANGES",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -792,7 +802,7 @@
             "$ref": "#/components/responses/NotFound"
           },
           "422": {
-            "description": "MD_CODE_LOCKED",
+            "description": "MD_CODE_LOCKED or MD_NO_CHANGES",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1197,7 +1207,7 @@
             "$ref": "#/components/responses/NotFound"
           },
           "422": {
-            "description": "MD_CODE_LOCKED",
+            "description": "MD_CODE_LOCKED or MD_NO_CHANGES",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1743,6 +1753,16 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "description": "MD_NO_CHANGES",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "parameters": [
