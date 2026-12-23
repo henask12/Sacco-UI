@@ -101,7 +101,9 @@ for (const width of [390, 800, 1280])
     await expect(page.getByText(/No modules are available for your role yet/).filter({ visible: true })).toHaveCount(1);
   });
 
-test("a user whose modules are not open yet is told so in plain words", async ({ page }) => {
+test("a user whose modules are not open yet is told so in plain words", async ({ page, context, baseURL }) => {
+  // The Teller's modules (members, savings, loans, teller) are not built yet; Settings is, since Module 1a.
+  await context.addCookies([{ name: "sacco_dev_role", value: "TELLER", url: baseURL! }]);
   await page.goto("/en");
   const main = page.getByRole("main");
   await expect(main.getByText("No modules are open yet.", { exact: false })).toBeVisible();

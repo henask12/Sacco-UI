@@ -4,9 +4,10 @@ import type { Tone } from "./status-codes";
 
 export const TONE_CLASSES: Record<Tone, string> = {
   neutral: "border-border bg-muted text-muted-foreground",
-  success: "border-success/30 bg-success/10 text-success",
+  // Text a step darker than the token so 12px labels reach 4.5:1 on the tinted fill (WCAG 1.4.3).
+  success: "border-success/30 bg-success/10 text-[oklch(0.47_0.12_150)] dark:text-success",
   warning: "border-warning/50 bg-warning/20 text-warning-foreground",
-  danger: "border-destructive/30 bg-destructive/10 text-destructive",
+  danger: "border-destructive/30 bg-destructive/10 text-[oklch(0.5_0.2_27)] dark:text-destructive",
   info: "border-accent-foreground/20 bg-accent text-accent-foreground",
 };
 
