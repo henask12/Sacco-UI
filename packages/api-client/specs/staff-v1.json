@@ -11,21 +11,1779 @@
         "operationId": "getSession",
         "summary": "Who is signed in, where they work and what they may do",
         "description": "Identity, tenant and branch come from the access token only. Permissions are resolved on the server for every request (docs/15 §9).",
-        "tags": ["Session"],
+        "tags": [
+          "Session"
+        ],
         "responses": {
           "200": {
             "description": "The signed-in staff user's context",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SessionContext" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionContext"
+                }
+              }
+            }
           },
           "401": {
             "description": "Not signed in or the session has expired (code AUTH_SESSION_REQUIRED or AUTH_SESSION_EXPIRED)",
-            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
             "description": "Signed in but not a staff user of an active tenant (code AUTH_FORBIDDEN or TEN_SUSPENDED)",
-            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } }
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
+      }
+    },
+    "/api/v1/approvals": {
+      "get": {
+        "operationId": "listApprovals",
+        "summary": "Change requests: to decide, mine, or all",
+        "tags": [
+          "Approvals"
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of change requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestSummaryPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "TO_DECIDE",
+                "MINE",
+                "ALL"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ChangeStatus"
+            }
+          },
+          {
+            "name": "entityType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ChangeEntityType"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "submittedAt",
+                "-submittedAt"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/approvals/{id}": {
+      "get": {
+        "operationId": "getApproval",
+        "summary": "One change request with its field changes",
+        "tags": [
+          "Approvals"
+        ],
+        "responses": {
+          "200": {
+            "description": "The change request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequest"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/approvals/{id}/approve": {
+      "post": {
+        "operationId": "approveApproval",
+        "summary": "Approve: the change takes effect",
+        "tags": [
+          "Approvals"
+        ],
+        "responses": {
+          "200": {
+            "description": "The decided change request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequest"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "APR_ALREADY_DECIDED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "description": "APR_SELF_APPROVAL or APR_COMMENT_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/approvals/{id}/reject": {
+      "post": {
+        "operationId": "rejectApproval",
+        "summary": "Reject, with a reason",
+        "tags": [
+          "Approvals"
+        ],
+        "responses": {
+          "200": {
+            "description": "The decided change request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequest"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "APR_ALREADY_DECIDED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "description": "APR_SELF_APPROVAL or APR_COMMENT_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/approvals/{id}/return": {
+      "post": {
+        "operationId": "returnApproval",
+        "summary": "Return for correction, with a reason",
+        "tags": [
+          "Approvals"
+        ],
+        "responses": {
+          "200": {
+            "description": "The decided change request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequest"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "APR_ALREADY_DECIDED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "description": "APR_SELF_APPROVAL or APR_COMMENT_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit": {
+      "get": {
+        "operationId": "listAudit",
+        "summary": "History of one record, newest first (FR-SEC-004)",
+        "tags": [
+          "Audit"
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of history entries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "entityType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ChangeEntityType"
+            }
+          },
+          {
+            "name": "entityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/tenant-settings": {
+      "get": {
+        "operationId": "getTenantSettings",
+        "summary": "The SACCO's settings (docs/02 §2)",
+        "tags": [
+          "Settings"
+        ],
+        "responses": {
+          "200": {
+            "description": "Settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantSettings"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateTenantSettings",
+        "summary": "Change settings (needs approval)",
+        "tags": [
+          "Settings"
+        ],
+        "responses": {
+          "202": {
+            "description": "Sent for approval; nothing changes until another user approves it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestRef"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "409": {
+            "description": "MD_CHANGE_PENDING",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantSettingsInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/branches": {
+      "get": {
+        "operationId": "listBranchs",
+        "summary": "List branches",
+        "tags": [
+          "Branches"
+        ],
+        "responses": {
+          "200": {
+            "description": "A page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/RecordStatus"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "code",
+                "-code",
+                "nameEn",
+                "-nameEn"
+              ]
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createBranch",
+        "summary": "Add (needs approval)",
+        "tags": [
+          "Branches"
+        ],
+        "responses": {
+          "202": {
+            "description": "Sent for approval; nothing changes until another user approves it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestRef"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "409": {
+            "description": "BR_CODE_TAKEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BranchInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/branches/{id}": {
+      "get": {
+        "operationId": "getBranch",
+        "summary": "One record",
+        "tags": [
+          "Branches"
+        ],
+        "responses": {
+          "200": {
+            "description": "The record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchRecord"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "put": {
+        "operationId": "updateBranch",
+        "summary": "Change (needs approval)",
+        "tags": [
+          "Branches"
+        ],
+        "responses": {
+          "202": {
+            "description": "Sent for approval; nothing changes until another user approves it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestRef"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "409": {
+            "description": "MD_CHANGE_PENDING",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "description": "MD_CODE_LOCKED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BranchInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/branches/{id}/activate": {
+      "post": {
+        "operationId": "activateBranch",
+        "summary": "Activate (needs approval)",
+        "tags": [
+          "Branches"
+        ],
+        "responses": {
+          "202": {
+            "description": "Sent for approval; nothing changes until another user approves it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestRef"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "409": {
+            "description": "MD_CHANGE_PENDING",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      }
+    },
+    "/api/v1/branches/{id}/deactivate": {
+      "post": {
+        "operationId": "deactivateBranch",
+        "summary": "Deactivate (needs approval)",
+        "tags": [
+          "Branches"
+        ],
+        "responses": {
+          "202": {
+            "description": "Sent for approval; nothing changes until another user approves it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestRef"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "409": {
+            "description": "MD_CHANGE_PENDING",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      }
+    },
+    "/api/v1/reference-lists/{list}/items": {
+      "get": {
+        "operationId": "listReferenceItems",
+        "summary": "List reference lists",
+        "tags": [
+          "Reference lists"
+        ],
+        "responses": {
+          "200": {
+            "description": "A page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceItemPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "list",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ReferenceListCode"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/RecordStatus"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sortOrder",
+                "code",
+                "-code",
+                "nameEn"
+              ]
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createReferenceItem",
+        "summary": "Add (needs approval)",
+        "tags": [
+          "Reference lists"
+        ],
+        "responses": {
+          "202": {
+            "description": "Sent for approval; nothing changes until another user approves it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestRef"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "409": {
+            "description": "REF_CODE_TAKEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "REF_FIELD_NOT_ALLOWED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "list",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ReferenceListCode"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReferenceItemInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reference-lists/{list}/items/{id}": {
+      "get": {
+        "operationId": "getReferenceItem",
+        "summary": "One record",
+        "tags": [
+          "Reference lists"
+        ],
+        "responses": {
+          "200": {
+            "description": "The record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceItem"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "list",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ReferenceListCode"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "put": {
+        "operationId": "updateReferenceItem",
+        "summary": "Change (needs approval)",
+        "tags": [
+          "Reference lists"
+        ],
+        "responses": {
+          "202": {
+            "description": "Sent for approval; nothing changes until another user approves it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestRef"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "409": {
+            "description": "MD_CHANGE_PENDING",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "description": "MD_CODE_LOCKED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "list",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ReferenceListCode"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReferenceItemInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reference-lists/{list}/items/{id}/activate": {
+      "post": {
+        "operationId": "activateReferenceItem",
+        "summary": "Activate (needs approval)",
+        "tags": [
+          "Reference lists"
+        ],
+        "responses": {
+          "202": {
+            "description": "Sent for approval; nothing changes until another user approves it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestRef"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "409": {
+            "description": "MD_CHANGE_PENDING",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "parameters": [
+          {
+            "name": "list",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ReferenceListCode"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      }
+    },
+    "/api/v1/reference-lists/{list}/items/{id}/deactivate": {
+      "post": {
+        "operationId": "deactivateReferenceItem",
+        "summary": "Deactivate (needs approval)",
+        "tags": [
+          "Reference lists"
+        ],
+        "responses": {
+          "202": {
+            "description": "Sent for approval; nothing changes until another user approves it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestRef"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "409": {
+            "description": "MD_CHANGE_PENDING",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "parameters": [
+          {
+            "name": "list",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ReferenceListCode"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      }
+    },
+    "/api/v1/lookups/regions": {
+      "get": {
+        "operationId": "lookupRegions",
+        "summary": "Regions for selects",
+        "tags": [
+          "Lookups"
+        ],
+        "responses": {
+          "200": {
+            "description": "Items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LookupItem"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/lookups/zones": {
+      "get": {
+        "operationId": "lookupZones",
+        "summary": "Zones for selects",
+        "tags": [
+          "Lookups"
+        ],
+        "responses": {
+          "200": {
+            "description": "Items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LookupItem"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "regionId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/lookups/woredas": {
+      "get": {
+        "operationId": "lookupWoredas",
+        "summary": "Woredas for selects",
+        "tags": [
+          "Lookups"
+        ],
+        "responses": {
+          "200": {
+            "description": "Items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LookupItem"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "zoneId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/lookups/staff": {
+      "get": {
+        "operationId": "lookupStaff",
+        "summary": "Staff for selects",
+        "tags": [
+          "Lookups"
+        ],
+        "responses": {
+          "200": {
+            "description": "Items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LookupItem"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/holidays": {
+      "get": {
+        "operationId": "listHolidays",
+        "summary": "Holidays in a date range (at most 400 days)",
+        "tags": [
+          "Holidays"
+        ],
+        "responses": {
+          "200": {
+            "description": "Holidays",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HolidayList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "description": "HOL_RANGE_TOO_LONG",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createHoliday",
+        "summary": "Add (needs approval)",
+        "tags": [
+          "Holidays"
+        ],
+        "responses": {
+          "202": {
+            "description": "Sent for approval; nothing changes until another user approves it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestRef"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "409": {
+            "description": "HOL_DATE_TAKEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HolidayInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/holidays/{id}": {
+      "put": {
+        "operationId": "updateHoliday",
+        "summary": "Change (needs approval)",
+        "tags": [
+          "Holidays"
+        ],
+        "responses": {
+          "202": {
+            "description": "Sent for approval; nothing changes until another user approves it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestRef"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "409": {
+            "description": "MD_CHANGE_PENDING",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HolidayInput"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteHoliday",
+        "summary": "Remove (needs approval)",
+        "tags": [
+          "Holidays"
+        ],
+        "responses": {
+          "202": {
+            "description": "Sent for approval; nothing changes until another user approves it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestRef"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "409": {
+            "description": "MD_CHANGE_PENDING",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ]
       }
     }
   },
@@ -33,71 +1791,1484 @@
     "schemas": {
       "SessionContext": {
         "type": "object",
-        "required": ["user", "tenant", "branch", "businessDate", "permissions", "amountLimits", "pendingApprovalsCount"],
+        "required": [
+          "user",
+          "tenant",
+          "branch",
+          "businessDate",
+          "permissions",
+          "amountLimits",
+          "pendingApprovalsCount"
+        ],
         "properties": {
-          "user": { "$ref": "#/components/schemas/SessionUser" },
-          "tenant": { "$ref": "#/components/schemas/Tenant" },
-          "branch": { "$ref": "#/components/schemas/Branch" },
-          "businessDate": { "type": "string", "format": "date", "description": "The tenant's accounting date (ISO, Gregorian)" },
-          "permissions": { "type": "array", "items": { "type": "string" }, "description": "Permission codes such as members.view" },
-          "amountLimits": { "type": "array", "items": { "$ref": "#/components/schemas/AmountLimit" } },
-          "pendingApprovalsCount": { "type": "integer", "minimum": 0, "description": "Changes waiting for this user's approval" }
+          "user": {
+            "$ref": "#/components/schemas/SessionUser"
+          },
+          "tenant": {
+            "$ref": "#/components/schemas/Tenant"
+          },
+          "branch": {
+            "$ref": "#/components/schemas/Branch"
+          },
+          "businessDate": {
+            "type": "string",
+            "format": "date",
+            "description": "The tenant's accounting date (ISO, Gregorian)"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Permission codes such as members.view"
+          },
+          "amountLimits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AmountLimit"
+            }
+          },
+          "pendingApprovalsCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Changes waiting for this user's approval"
+          }
         }
       },
       "SessionUser": {
         "type": "object",
-        "required": ["id", "fullName", "roles"],
+        "required": [
+          "id",
+          "fullName",
+          "roles"
+        ],
         "properties": {
-          "id": { "type": "string", "format": "uuid" },
-          "fullName": { "type": "string" },
-          "fullNameAm": { "type": "string" },
-          "roles": { "type": "array", "items": { "type": "string" }, "description": "Role codes such as TELLER" }
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "fullNameAm": {
+            "type": "string"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Role codes such as TELLER"
+          }
         }
       },
       "Tenant": {
         "type": "object",
-        "required": ["id", "code", "nameEn", "nameAm", "defaultLanguage", "displayCalendar"],
+        "required": [
+          "id",
+          "code",
+          "nameEn",
+          "nameAm",
+          "defaultLanguage",
+          "displayCalendar"
+        ],
         "properties": {
-          "id": { "type": "string", "format": "uuid" },
-          "code": { "type": "string" },
-          "nameEn": { "type": "string" },
-          "nameAm": { "type": "string" },
-          "logoUrl": { "type": "string", "format": "uri" },
-          "primaryColor": { "type": "string", "description": "CSS colour for tenant branding, e.g. oklch(0.46 0.1 162)" },
-          "defaultLanguage": { "type": "string", "enum": ["en", "am"] },
-          "displayCalendar": { "type": "string", "enum": ["ETHIOPIAN", "GREGORIAN"] }
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameAm": {
+            "type": "string"
+          },
+          "logoUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "primaryColor": {
+            "type": "string",
+            "description": "CSS colour for tenant branding, e.g. oklch(0.46 0.1 162)"
+          },
+          "defaultLanguage": {
+            "type": "string",
+            "enum": [
+              "en",
+              "am"
+            ]
+          },
+          "displayCalendar": {
+            "type": "string",
+            "enum": [
+              "ETHIOPIAN",
+              "GREGORIAN"
+            ]
+          }
         }
       },
       "Branch": {
         "type": "object",
-        "required": ["id", "code", "nameEn", "nameAm"],
+        "required": [
+          "id",
+          "code",
+          "nameEn",
+          "nameAm"
+        ],
         "properties": {
-          "id": { "type": "string", "format": "uuid" },
-          "code": { "type": "string" },
-          "nameEn": { "type": "string" },
-          "nameAm": { "type": "string" }
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameAm": {
+            "type": "string"
+          }
         }
       },
       "AmountLimit": {
         "type": "object",
-        "required": ["permission", "maxAmount"],
+        "required": [
+          "permission",
+          "maxAmount"
+        ],
         "properties": {
-          "permission": { "type": "string" },
-          "maxAmount": { "type": "string", "pattern": "^-?\\d+\\.\\d{2}$", "description": "ETB amount as a decimal string" }
+          "permission": {
+            "type": "string"
+          },
+          "maxAmount": {
+            "type": "string",
+            "pattern": "^-?\\d+\\.\\d{2}$",
+            "description": "ETB amount as a decimal string"
+          }
         }
       },
       "ProblemDetails": {
         "type": "object",
         "properties": {
-          "type": { "type": "string" },
-          "title": { "type": "string" },
-          "status": { "type": "integer" },
-          "detail": { "type": "string" },
-          "code": { "type": "string" },
-          "traceId": { "type": "string" },
-          "errors": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } }
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
         },
-        "required": ["title", "status", "code"]
+        "required": [
+          "title",
+          "status",
+          "code"
+        ]
+      },
+      "Rate": {
+        "type": "string",
+        "pattern": "^(0(\\.\\d{1,6})?|1(\\.0{1,6})?)$",
+        "description": "A fraction as a decimal string, 0 to 1 (\"0.150000\" = 15%). Never a number (docs/13 §5)."
+      },
+      "PersonRef": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "ChangeAction": {
+        "type": "string",
+        "enum": [
+          "CREATE",
+          "UPDATE",
+          "ACTIVATE",
+          "DEACTIVATE",
+          "DELETE"
+        ]
+      },
+      "ChangeStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "APPROVED",
+          "REJECTED",
+          "RETURNED"
+        ]
+      },
+      "ChangeEntityType": {
+        "type": "string",
+        "enum": [
+          "TENANT_SETTINGS",
+          "BRANCH",
+          "REFERENCE_ITEM",
+          "HOLIDAY"
+        ]
+      },
+      "PendingChange": {
+        "type": "object",
+        "required": [
+          "changeRequestId",
+          "action",
+          "submittedAt",
+          "maker"
+        ],
+        "properties": {
+          "changeRequestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "$ref": "#/components/schemas/ChangeAction"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "maker": {
+            "$ref": "#/components/schemas/PersonRef"
+          }
+        }
+      },
+      "ChangeRequestRef": {
+        "type": "object",
+        "required": [
+          "changeRequestId",
+          "status"
+        ],
+        "properties": {
+          "changeRequestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING"
+            ]
+          }
+        },
+        "description": "Answer to every settings write: the change waits for a second user's approval (FR-MD-016)."
+      },
+      "FieldType": {
+        "type": "string",
+        "enum": [
+          "TEXT",
+          "CODE",
+          "DATE",
+          "MONTH_DAY",
+          "RATE",
+          "BOOLEAN",
+          "INTEGER",
+          "WEEKDAYS",
+          "REFERENCE"
+        ]
+      },
+      "FieldChange": {
+        "type": "object",
+        "required": [
+          "field",
+          "type",
+          "before",
+          "after"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/FieldType"
+          },
+          "before": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "after": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "beforeLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "afterLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "description": "One changed field. Raw values as strings; REFERENCE values carry labels in the request language. MONTH_DAY is an Ethiopian \"MM-DD\"; WEEKDAYS a comma list of Weekday."
+      },
+      "ChangeRequestSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "entityType",
+          "entityId",
+          "entityLabel",
+          "action",
+          "status",
+          "maker",
+          "submittedAt",
+          "canDecide"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entityType": {
+            "$ref": "#/components/schemas/ChangeEntityType"
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entityLabel": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/components/schemas/ChangeAction"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ChangeStatus"
+          },
+          "maker": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "canDecide": {
+            "type": "boolean",
+            "description": "Pending, the caller is not the maker and holds masterdata.approve. The API enforces the same rule."
+          }
+        }
+      },
+      "ChangeRequest": {
+        "type": "object",
+        "required": [
+          "id",
+          "entityType",
+          "entityId",
+          "entityLabel",
+          "action",
+          "status",
+          "maker",
+          "submittedAt",
+          "canDecide",
+          "changes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entityType": {
+            "$ref": "#/components/schemas/ChangeEntityType"
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entityLabel": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/components/schemas/ChangeAction"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ChangeStatus"
+          },
+          "maker": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "canDecide": {
+            "type": "boolean",
+            "description": "Pending, the caller is not the maker and holds masterdata.approve. The API enforces the same rule."
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldChange"
+            }
+          },
+          "makerComment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checker": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decidedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "decisionComment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ChangeRequestSummaryPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "totalCount"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChangeRequestSummary"
+            }
+          },
+          "totalCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "DecisionInput": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "comment": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "description": "Reject and return need a comment of 1 to 500 characters (422 APR_COMMENT_REQUIRED)."
+      },
+      "AuditAction": {
+        "type": "string",
+        "enum": [
+          "SUBMIT",
+          "APPROVE",
+          "REJECT",
+          "RETURN"
+        ]
+      },
+      "AuditEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "at",
+          "actor",
+          "action",
+          "ip",
+          "changeRequestId",
+          "changes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "action": {
+            "$ref": "#/components/schemas/AuditAction"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "changeRequestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldChange"
+            }
+          }
+        }
+      },
+      "AuditPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditEntry"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Calendar": {
+        "type": "string",
+        "enum": [
+          "ETHIOPIAN",
+          "GREGORIAN"
+        ]
+      },
+      "PagumeRule": {
+        "type": "string",
+        "enum": [
+          "SKIP_PAGUME"
+        ]
+      },
+      "RoundingMode": {
+        "type": "string",
+        "enum": [
+          "HALF_UP",
+          "HALF_EVEN"
+        ]
+      },
+      "DayCountBasis": {
+        "type": "string",
+        "enum": [
+          "ACTUAL_365",
+          "ACTUAL_360",
+          "THIRTY_360"
+        ]
+      },
+      "Weekday": {
+        "type": "string",
+        "enum": [
+          "MON",
+          "TUE",
+          "WED",
+          "THU",
+          "FRI",
+          "SAT",
+          "SUN"
+        ]
+      },
+      "HolidayShiftRule": {
+        "type": "string",
+        "enum": [
+          "NEXT_WORKING_DAY",
+          "PREVIOUS_WORKING_DAY",
+          "NO_SHIFT"
+        ]
+      },
+      "AccountingBasis": {
+        "type": "string",
+        "enum": [
+          "ACCRUAL",
+          "CASH"
+        ]
+      },
+      "RecordStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING_APPROVAL",
+          "ACTIVE",
+          "INACTIVE"
+        ]
+      },
+      "ReferenceListCode": {
+        "type": "string",
+        "enum": [
+          "MEMBER_CATEGORY",
+          "KYC_DOCUMENT_TYPE",
+          "RELATIONSHIP_TYPE",
+          "OCCUPATION",
+          "LOAN_PURPOSE",
+          "COLLATERAL_TYPE",
+          "EXIT_REASON",
+          "REJECTION_REASON",
+          "REVERSAL_REASON",
+          "HOLD_REASON"
+        ]
+      },
+      "HolidayRecurrence": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "YEARLY_ETHIOPIAN",
+          "YEARLY_GREGORIAN"
+        ]
+      },
+      "TenantProfile": {
+        "type": "object",
+        "required": [
+          "nameEn",
+          "nameAm",
+          "legalName",
+          "registrationNumber",
+          "registeringAuthority",
+          "region",
+          "address",
+          "contactPhone",
+          "status"
+        ],
+        "properties": {
+          "nameEn": {
+            "type": "string"
+          },
+          "nameAm": {
+            "type": "string"
+          },
+          "legalName": {
+            "type": "string"
+          },
+          "registrationNumber": {
+            "type": "string"
+          },
+          "registeringAuthority": {
+            "type": "string",
+            "enum": [
+              "FEDERAL",
+              "REGIONAL"
+            ]
+          },
+          "region": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "contactEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "SUSPENDED",
+              "CLOSED"
+            ]
+          }
+        }
+      },
+      "TenantSettingsInput": {
+        "type": "object",
+        "required": [
+          "displayCalendar",
+          "fiscalYearStart",
+          "scheduleCalendar",
+          "roundingMode",
+          "dayCountBasis",
+          "workingDays",
+          "holidayShiftRule",
+          "accountingBasis",
+          "defaultLanguage",
+          "withholdingTaxOnInterest",
+          "withholdingTaxOnDividend",
+          "statutoryReserveRate",
+          "loanableFundsCapRate"
+        ],
+        "properties": {
+          "displayCalendar": {
+            "$ref": "#/components/schemas/Calendar"
+          },
+          "fiscalYearStart": {
+            "type": "string",
+            "pattern": "^(0[1-9]|1[0-3])-(0[1-9]|[12][0-9]|30)$",
+            "description": "Ethiopian month-day, e.g. \"11-01\" = Hamle 1"
+          },
+          "scheduleCalendar": {
+            "$ref": "#/components/schemas/Calendar"
+          },
+          "roundingMode": {
+            "$ref": "#/components/schemas/RoundingMode"
+          },
+          "dayCountBasis": {
+            "$ref": "#/components/schemas/DayCountBasis"
+          },
+          "workingDays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Weekday"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "holidayShiftRule": {
+            "$ref": "#/components/schemas/HolidayShiftRule"
+          },
+          "accountingBasis": {
+            "$ref": "#/components/schemas/AccountingBasis"
+          },
+          "defaultLanguage": {
+            "type": "string",
+            "enum": [
+              "en",
+              "am"
+            ]
+          },
+          "withholdingTaxOnInterest": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "withholdingTaxOnDividend": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "statutoryReserveRate": {
+            "$ref": "#/components/schemas/Rate"
+          },
+          "loanableFundsCapRate": {
+            "$ref": "#/components/schemas/Rate"
+          }
+        }
+      },
+      "TenantSettings": {
+        "type": "object",
+        "required": [
+          "displayCalendar",
+          "fiscalYearStart",
+          "scheduleCalendar",
+          "roundingMode",
+          "dayCountBasis",
+          "workingDays",
+          "holidayShiftRule",
+          "accountingBasis",
+          "defaultLanguage",
+          "withholdingTaxOnInterest",
+          "withholdingTaxOnDividend",
+          "statutoryReserveRate",
+          "loanableFundsCapRate",
+          "profile",
+          "baseCurrency",
+          "currencyDecimals",
+          "pagumeRule",
+          "businessDate",
+          "pendingChange"
+        ],
+        "properties": {
+          "displayCalendar": {
+            "$ref": "#/components/schemas/Calendar"
+          },
+          "fiscalYearStart": {
+            "type": "string",
+            "pattern": "^(0[1-9]|1[0-3])-(0[1-9]|[12][0-9]|30)$",
+            "description": "Ethiopian month-day, e.g. \"11-01\" = Hamle 1"
+          },
+          "scheduleCalendar": {
+            "$ref": "#/components/schemas/Calendar"
+          },
+          "roundingMode": {
+            "$ref": "#/components/schemas/RoundingMode"
+          },
+          "dayCountBasis": {
+            "$ref": "#/components/schemas/DayCountBasis"
+          },
+          "workingDays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Weekday"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "holidayShiftRule": {
+            "$ref": "#/components/schemas/HolidayShiftRule"
+          },
+          "accountingBasis": {
+            "$ref": "#/components/schemas/AccountingBasis"
+          },
+          "defaultLanguage": {
+            "type": "string",
+            "enum": [
+              "en",
+              "am"
+            ]
+          },
+          "withholdingTaxOnInterest": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "withholdingTaxOnDividend": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "statutoryReserveRate": {
+            "$ref": "#/components/schemas/Rate"
+          },
+          "loanableFundsCapRate": {
+            "$ref": "#/components/schemas/Rate"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/TenantProfile"
+          },
+          "baseCurrency": {
+            "type": "string",
+            "enum": [
+              "ETB"
+            ]
+          },
+          "currencyDecimals": {
+            "type": "integer",
+            "enum": [
+              2
+            ]
+          },
+          "pagumeRule": {
+            "$ref": "#/components/schemas/PagumeRule"
+          },
+          "businessDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "pendingChange": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PendingChange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "BranchInput": {
+        "type": "object",
+        "required": [
+          "code",
+          "nameEn",
+          "nameAm",
+          "regionId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9-]{2,20}$"
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "nameAm": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "regionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "zoneId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "woredaId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "kebele": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\+?[0-9]{9,13}$"
+          },
+          "managerId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "BranchRecord": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "nameEn",
+          "nameAm",
+          "regionId",
+          "regionLabel",
+          "status",
+          "codeInUse",
+          "pendingChange"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9-]{2,20}$"
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "nameAm": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "regionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "zoneId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "woredaId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "kebele": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\+?[0-9]{9,13}$"
+          },
+          "managerId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "regionLabel": {
+            "type": "string"
+          },
+          "zoneLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "woredaLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "manager": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/RecordStatus"
+          },
+          "codeInUse": {
+            "type": "boolean"
+          },
+          "pendingChange": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PendingChange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "A branch as settings screens see it (the session's Branch is a short summary)."
+      },
+      "BranchPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "totalCount"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BranchRecord"
+            }
+          },
+          "totalCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "LookupItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "ReferenceItemInput": {
+        "type": "object",
+        "required": [
+          "code",
+          "nameEn",
+          "nameAm",
+          "sortOrder"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_-]{2,30}$"
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "nameAm": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "isMandatory": {
+            "type": "boolean",
+            "description": "KYC_DOCUMENT_TYPE only"
+          },
+          "hasExpiry": {
+            "type": "boolean",
+            "description": "KYC_DOCUMENT_TYPE only"
+          },
+          "defaultHaircutRate": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Rate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "COLLATERAL_TYPE only"
+          }
+        }
+      },
+      "ReferenceItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "nameEn",
+          "nameAm",
+          "sortOrder",
+          "status",
+          "codeInUse",
+          "pendingChange"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_-]{2,30}$"
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "nameAm": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "isMandatory": {
+            "type": "boolean",
+            "description": "KYC_DOCUMENT_TYPE only"
+          },
+          "hasExpiry": {
+            "type": "boolean",
+            "description": "KYC_DOCUMENT_TYPE only"
+          },
+          "defaultHaircutRate": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Rate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "COLLATERAL_TYPE only"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RecordStatus"
+          },
+          "codeInUse": {
+            "type": "boolean"
+          },
+          "pendingChange": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PendingChange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ReferenceItemPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "totalCount"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceItem"
+            }
+          },
+          "totalCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "HolidayInput": {
+        "type": "object",
+        "required": [
+          "date",
+          "nameEn",
+          "nameAm",
+          "recurrence"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "nameAm": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "recurrence": {
+            "$ref": "#/components/schemas/HolidayRecurrence"
+          }
+        }
+      },
+      "Holiday": {
+        "type": "object",
+        "required": [
+          "date",
+          "nameEn",
+          "nameAm",
+          "recurrence",
+          "id",
+          "status",
+          "pendingChange"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "nameAm": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "recurrence": {
+            "$ref": "#/components/schemas/HolidayRecurrence"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_APPROVAL",
+              "ACTIVE"
+            ]
+          },
+          "pendingChange": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PendingChange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "For a recurring holiday, date is its occurrence inside the requested range."
+      },
+      "HolidayList": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Holiday"
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "IfMatch": {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The ETag from the last read (docs/13 §8)."
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 100
+        },
+        "description": "One key per user action; a repeat returns the first answer (docs/13 §8)."
+      },
+      "Page": {
+        "name": "page",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "PageSize": {
+        "name": "pageSize",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 25
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Validation failed (code VALIDATION_FAILED, field messages in errors)",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Not signed in or session expired (AUTH_SESSION_REQUIRED, AUTH_SESSION_EXPIRED)",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Missing permission (AUTH_FORBIDDEN)",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "No such record",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "PreconditionFailed": {
+        "description": "The record changed since it was read (PRECONDITION_FAILED)",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "PreconditionRequired": {
+        "description": "If-Match is missing (PRECONDITION_REQUIRED)",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
       }
     }
   }
