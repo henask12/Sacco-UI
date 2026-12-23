@@ -128,7 +128,8 @@
     "search": "ፈልግ",
     "edit": "አስተካክል",
     "retry": "እንደገና ይሞክሩ",
-    "loadFailed": "ይህ ሊጫን አልቻለም።"
+    "loadFailed": "ይህ ሊጫን አልቻለም።",
+    "errorCode": "የስህተት ኮድ"
   },
   "errors": {
     "title": "የሆነ ችግር ተፈጥሯል",

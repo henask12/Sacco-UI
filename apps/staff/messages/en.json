@@ -128,7 +128,8 @@
     "search": "Search",
     "edit": "Edit",
     "retry": "Try again",
-    "loadFailed": "This could not be loaded."
+    "loadFailed": "This could not be loaded.",
+    "errorCode": "Error code"
   },
   "errors": {
     "title": "Something went wrong",

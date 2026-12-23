@@ -308,6 +308,7 @@ How to review: correct the Amharic column where needed, and add a note in Contex
 | common.edit | Edit | አስተካክል | Action | draft |
 | common.retry | Try again | እንደገና ይሞክሩ | After a failed load | draft |
 | common.loadFailed | This could not be loaded. | ይህ ሊጫን አልቻለም። | Load error | draft |
+| common.errorCode | Error code | የስህተት ኮድ | Before an API error code | draft |
 | settings.title | Settings | ቅንብሮች | Page title | draft |
 | settings.organisation | Organisation | ድርጅት | Settings section | draft |
 | settings.organisationDesc | Calendar, rounding, working days, taxes and reserves. | ቀን መቁጠሪያ፣ ማጠጋጋት፣ የሥራ ቀናት፣ ታክስ እና መጠባበቂያ። | Settings index | draft |

@@ -1,0 +1,61 @@
+"use client";
+
+import type { StaffComponents } from "@sacco/api-client";
+import { useCallback, useRef, useState } from "react";
+import { ApiProblem } from "./api-problem";
+
+export type ChangeRequestRef = StaffComponents["schemas"]["ChangeRequestRef"];
+export type ChangeHeaders = { "Idempotency-Key": string; "If-Match"?: string };
+export type SubmissionState = "idle" | "submitting" | "sent" | "stale" | "error";
+
+/**
+ * Sends a settings change for approval. One Idempotency-Key per submission, kept across retries
+ * until the API accepts it, so a double click or a retry never makes two change requests.
+ * A 412 means someone else changed the record: the state becomes "stale" and the form keeps its values.
+ */
+export function useChangeSubmission<TBody>(
+  send: (body: TBody, headers: ChangeHeaders) => Promise<ChangeRequestRef>,
+  options: { etag?: string | null } = {},
+) {
+  const key = useRef<string | null>(null);
+  const [state, setState] = useState<SubmissionState>("idle");
+  const [problem, setProblem] = useState<ApiProblem | null>(null);
+
+  const submit = useCallback(
+    async (body: TBody) => {
+      key.current ??= crypto.randomUUID();
+      setState("submitting");
+      setProblem(null);
+      try {
+        const headers: ChangeHeaders = { "Idempotency-Key": key.current };
+        if (options.etag) headers["If-Match"] = options.etag;
+        const ref = await send(body, headers);
+        key.current = null;
+        setState("sent");
+        return ref;
+      } catch (error) {
+        const p = error instanceof ApiProblem ? error : null;
+        setProblem(p);
+        setState(p?.status === 412 ? "stale" : "error");
+        throw error;
+      }
+    },
+    [send, options.etag],
+  );
+
+  return { submit, state, problem, reset: () => setState("idle") };
+}
+
+/** Puts API field errors on the form's fields; anything else goes on the form itself (root.server). */
+export function applyProblemToForm(
+  problem: ApiProblem,
+  setError: (name: string, error: { type: string; message: string }) => void,
+  knownFields: readonly string[],
+) {
+  const entries = Object.entries(problem.fieldErrors);
+  if (entries.length === 0) return setError("root.server", { type: "server", message: problem.title });
+  for (const [field, messages] of entries) {
+    const message = messages.join(" ");
+    setError(knownFields.includes(field) ? field : "root.server", { type: "server", message });
+  }
+}
