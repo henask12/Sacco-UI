@@ -1,0 +1,29 @@
+{
+  "name": "@sacco/mocks",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "description": "Development-only sample data: Mock Service Worker handlers that implement the API contracts. Never part of a production build.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@sacco/api-client": "workspace:*",
+    "@sacco/lib": "workspace:*",
+    "msw": "3.0.13"
+  },
+  "devDependencies": {
+    "@sacco/config": "workspace:*",
+    "@types/node": "22.20.8",
+    "eslint": "9.39.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

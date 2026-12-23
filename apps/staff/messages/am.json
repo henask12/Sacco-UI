@@ -1,21 +1,131 @@
 {
-  "app": { "name": "የሳኮ ቢሮ ሥርዓት" },
+  "app": {
+    "name": "የሳኮ ቢሮ ሥርዓት"
+  },
   "nav": {
     "label": "ዋና ማውጫ",
-    "dashboard": "ዳሽቦርድ",
+    "home": "መነሻ",
     "members": "አባላት",
     "savings": "ቁጠባ",
     "loans": "ብድር",
+    "guarantees": "ዋስትና",
     "teller": "ገንዘብ ተቀባይ",
-    "accounting": "ሂሳብ",
+    "payroll": "የደመወዝ ተቀናሽ",
+    "accounting": "ሂሳብ አያያዝ",
     "reports": "ሪፖርቶች",
-    "settings": "ቅንብሮች"
+    "settings": "ቅንብሮች",
+    "approvals": "ማጽደቂያዎች"
   },
   "home": {
-    "title": "ዳሽቦርድ",
-    "businessDate": "የሥራ ቀን",
-    "sampleAmount": "የናሙና መጠን",
-    "comingSoon": "እያንዳንዱ የትግበራ ምዕራፍ ሲጠናቀቅ ክፍሎቹ እዚህ ይታያሉ።"
+    "title": "መነሻ",
+    "modules": "ክፍሎችዎ",
+    "comingSoon": "እስካሁን የተከፈተ ክፍል የለም። ክፍሎች ሲገኙ እዚህ ይታያሉ።"
   },
-  "common": { "language": "ቋንቋ" }
+  "shell": {
+    "branch": "{name} ቅርንጫፍ",
+    "businessDate": "የሥራ ቀን",
+    "approvals": "ማጽደቂያዎች",
+    "approvalsWaiting": "እርስዎን የሚጠብቁ {count} ማጽደቂያዎች",
+    "calendar": "የቀን መቁጠሪያ",
+    "userMenu": "መለያ",
+    "signOut": "ውጣ",
+    "sampleDataTitle": "የናሙና መረጃ ነው።",
+    "sampleData": "እውነተኛ አባላት ወይም ግብይቶች አይደሉም።",
+    "noModulesTitle": "እስካሁን ክፍል የለም",
+    "noModules": "ለእርስዎ ሚና እስካሁን የተፈቀደ ክፍል የለም። ፈቃድ እንዲሰጥዎ የሥርዓት አስተዳዳሪውን ይጠይቁ።",
+    "menu": "ማውጫ",
+    "closeMenu": "ማውጫውን ዝጋ",
+    "skipToContent": "ወደ ዋናው ይዘት ይለፉ",
+    "staff": "ሠራተኛ"
+  },
+  "calendar": {
+    "ethiopian": "የኢትዮጵያ ዘመን አቆጣጠር",
+    "gregorian": "የግሪጎሪያን ዘመን አቆጣጠር",
+    "ethiopianShort": "ኢትዮጵያ",
+    "gregorianShort": "ግሪጎሪያን",
+    "previousMonth": "ያለፈው ወር",
+    "nextMonth": "የሚቀጥለው ወር"
+  },
+  "status": {
+    "tenant": {
+      "ACTIVE": "ንቁ",
+      "SUSPENDED": "የታገደ",
+      "CLOSED": "የተዘጋ"
+    },
+    "product": {
+      "DRAFT": "ረቂቅ",
+      "ACTIVE": "ንቁ",
+      "SUSPENDED": "የታገደ",
+      "RETIRED": "ከአገልግሎት የወጣ"
+    },
+    "member": {
+      "APPLICANT": "አመልካች",
+      "ACTIVE": "ንቁ",
+      "DORMANT": "እንቅስቃሴ የሌለው",
+      "SUSPENDED": "የታገደ",
+      "DECEASED": "በሞት የተለየ",
+      "EXIT_IN_PROGRESS": "በመልቀቅ ሂደት ላይ",
+      "EXITED": "የለቀቀ"
+    },
+    "loan": {
+      "DRAFT": "ረቂቅ",
+      "SUBMITTED": "የቀረበ",
+      "UNDER_APPRAISAL": "በግምገማ ላይ",
+      "PENDING_APPROVAL": "ማጽደቅ በመጠባበቅ ላይ",
+      "APPROVED": "የጸደቀ",
+      "REJECTED": "ውድቅ የተደረገ",
+      "ACTIVE": "ንቁ (የተለቀቀ)",
+      "IN_ARREARS": "ውዝፍ ያለበት",
+      "RESTRUCTURED": "እንደገና የተዋቀረ",
+      "CLOSED": "የተዘጋ",
+      "WRITTEN_OFF": "ከመዝገብ የተሰረዘ"
+    },
+    "guarantorConsent": {
+      "PENDING": "በመጠባበቅ ላይ",
+      "ACCEPTED": "የተቀበለ",
+      "DECLINED": "ያልተቀበለ"
+    },
+    "guarantor": {
+      "ACTIVE": "ንቁ",
+      "RELEASED": "ከዋስትና የተለቀቀ",
+      "REPLACED": "የተተካ",
+      "INVOKED": "ዋስትናው የተጠራ"
+    },
+    "approval": {
+      "PENDING": "በመጠባበቅ ላይ",
+      "APPROVED": "የጸደቀ",
+      "REJECTED": "ውድቅ የተደረገ",
+      "RETURNED": "ለማስተካከያ የተመለሰ"
+    }
+  },
+  "role": {
+    "TENANT_ADMIN": "የሥርዓት አስተዳዳሪ",
+    "MANAGER": "ሥራ አስኪያጅ",
+    "MASTER_DATA_OFFICER": "የመሠረታዊ መረጃ ባለሙያ",
+    "LOAN_OFFICER": "የብድር ባለሙያ",
+    "CREDIT_COMMITTEE": "የብድር ኮሚቴ አባል",
+    "TELLER": "ገንዘብ ተቀባይ",
+    "ACCOUNTANT": "የሂሳብ ባለሙያ",
+    "AUDITOR": "ኦዲተር",
+    "EMPLOYER_LIAISON": "የአሠሪ ግንኙነት ባለሙያ",
+    "NO_ACCESS": "የክፍል ፈቃድ የሌለው"
+  },
+  "devSignIn": {
+    "title": "የሙከራ መግቢያ",
+    "description": "በናሙና መረጃ የሠራተኛውን መተግበሪያ ለመሞከር ሚና ይምረጡ። ይህ ገጽ በናሙና መረጃ ሁነታ ብቻ ይገኛል።"
+  },
+  "common": {
+    "language": "ቋንቋ"
+  },
+  "errors": {
+    "title": "የሆነ ችግር ተፈጥሯል",
+    "description": "ይህ ገጽ ሊጫን አልቻለም። እንደገና ይሞክሩ። ችግሩ ከቀጠለ ለሥርዓት አስተዳዳሪው ያሳውቁ።",
+    "reference": "መለያ ቁጥር፦ {digest}",
+    "retry": "እንደገና ይሞክሩ",
+    "notFoundTitle": "ገጹ አልተገኘም",
+    "notFound": "የጠየቁት ገጽ የለም ወይም ተዛውሯል።",
+    "goHome": "ወደ መነሻ ይሂዱ",
+    "noAccessTitle": "የሠራተኞች መተግበሪያውን መጠቀም አይችሉም",
+    "noAccess": "መለያዎ የንቁ ሳኮ የሠራተኛ መለያ አይደለም። ስህተት ነው ብለው ካሰቡ የሥርዓት አስተዳዳሪውን ያነጋግሩ።"
+  }
 }

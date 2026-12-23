@@ -6,6 +6,9 @@
  * Apps import this file and add an @source for this package (see apps/<app>/app/globals.css).
  */
 @import "tailwindcss";
+/* Needed by the CLI-added shadcn primitives: enter/exit animations and the data-open/-checked/… variants. No tokens. */
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 

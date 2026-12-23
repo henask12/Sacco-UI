@@ -1,26 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-test("redirects to a locale and shows the dashboard", async ({ page }) => {
-  await page.goto("/");
-  await expect(page).toHaveURL(/\/(en|am)$/);
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-});
-
-test("Amharic dashboard shows the Ethiopian business date", async ({ page }) => {
-  await page.goto("/am");
-  await expect(page.locator("html")).toHaveAttribute("lang", "am");
-  await expect(page.getByRole("heading", { level: 1, name: "ዳሽቦርድ" })).toBeVisible();
-  const ethiopianDate = page.locator('time[data-slot="date-text"]').first();
-  await expect(ethiopianDate).toContainText("ቀን");
-  await expect(page.getByText("ብር 1,250,000.50")).toBeVisible();
-});
-
-test("language switcher changes to English", async ({ page }) => {
-  await page.goto("/am");
-  await page.getByRole("button", { name: "English" }).click();
-  await expect(page).toHaveURL(/\/en$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
-});
+// Production build, live API mode: only checks that need no API.
+// Screens are tested in sample-data mode (staff.session.spec.ts, staff.pages.spec.ts).
 
 test("health endpoint answers", async ({ request }) => {
   const response = await request.get("/api/health");
@@ -29,7 +10,18 @@ test("health endpoint answers", async ({ request }) => {
 });
 
 test("security headers are set", async ({ request }) => {
-  const response = await request.get("/en");
+  const response = await request.get("/api/health");
   expect(response.headers()["x-frame-options"]).toBe("DENY");
   expect(response.headers()["x-content-type-options"]).toBe("nosniff");
+});
+
+test("the root redirects to the default language", async ({ request }) => {
+  const response = await request.get("/", { maxRedirects: 0 });
+  expect(response.status()).toBe(307);
+  expect(response.headers()["location"]).toMatch(/\/en$/);
+});
+
+test("the development sign-in does not exist outside sample-data mode", async ({ request }) => {
+  const response = await request.get("/en/dev/sign-in", { maxRedirects: 0 });
+  expect(response.status()).toBe(404);
 });

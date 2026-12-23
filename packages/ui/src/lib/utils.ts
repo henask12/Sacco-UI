@@ -1,7 +1,6 @@
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
-
-/** Merge class names; later Tailwind classes win over earlier conflicting ones. */
-export function cn(...inputs: ClassValue[]): string {
-  return twMerge(clsx(inputs));
-}
+/**
+ * Merge class names; later Tailwind classes win over earlier conflicting ones.
+ * Uses shadcn's `cn` package (the same one the CLI-generated primitives import),
+ * so composites and primitives merge classes identically.
+ */
+export { cn, type ClassValue } from "cn";

@@ -10,7 +10,8 @@
   "scripts": {
     "generate": "node scripts/generate.mjs",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "vitest run"
   },
   "dependencies": {
     "openapi-fetch": "0.17.0"
@@ -20,6 +21,7 @@
     "@types/node": "22.20.8",
     "openapi-typescript": "7.13.0",
     "typescript": "6.0.3",
-    "eslint": "9.39.5"
+    "eslint": "9.39.5",
+    "vitest": "5.1.2"
   }
 }

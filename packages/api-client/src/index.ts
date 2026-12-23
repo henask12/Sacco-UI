@@ -1,14 +1,15 @@
 /**
  * Typed clients for the SACCO API surfaces (docs/13-api-design.md §2).
  * The staff app uses staff + platform; the portal uses member only.
- * In the browser, point baseUrl at the app's own BFF proxy (/api/proxy), never at the API directly.
+ * In the browser, point baseUrl at the app's own BFF proxy ("/api/proxy"), never at the API directly:
+ * the proxy forwards /api/proxy/api/v1/... to the staff API with the server's identity.
  */
-import createClient, { type ClientOptions } from "openapi-fetch";
+import createClient, { type ClientOptions, type Middleware } from "openapi-fetch";
 import type { paths as MemberPaths } from "./generated/member";
 import type { paths as PlatformPaths } from "./generated/platform";
-import type { paths as StaffPaths } from "./generated/staff";
+import type { components as StaffComponents, paths as StaffPaths } from "./generated/staff";
 
-export type { MemberPaths, PlatformPaths, StaffPaths };
+export type { Middleware, MemberPaths, PlatformPaths, StaffComponents, StaffPaths };
 
 export interface SaccoClientOptions extends ClientOptions {
   baseUrl: string;

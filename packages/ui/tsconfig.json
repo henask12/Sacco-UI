@@ -4,12 +4,34 @@
     "types": [
       "vitest/globals",
       "@testing-library/jest-dom"
-    ]
+    ],
+    "paths": {
+      "@sacco/ui/components": [
+        "./src/components/ui"
+      ],
+      "@sacco/ui/components/*": [
+        "./src/components/ui/*"
+      ],
+      "@sacco/ui/lib": [
+        "./src/lib"
+      ],
+      "@sacco/ui/lib/*": [
+        "./src/lib/*"
+      ],
+      "@sacco/ui/hooks": [
+        "./src/hooks"
+      ],
+      "@sacco/ui/hooks/*": [
+        "./src/hooks/*"
+      ]
+    },
+    "allowImportingTsExtensions": true
   },
   "include": [
     "src",
     ".storybook",
     "vitest.config.ts",
-    "vitest.setup.ts"
+    "vitest.setup.ts",
+    "vite.aliases.ts"
   ]
 }

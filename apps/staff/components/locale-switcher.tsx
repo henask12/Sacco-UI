@@ -1,9 +1,9 @@
 "use client";
 
+import { cn } from "@sacco/ui/lib/utils";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
-import { cn } from "@sacco/ui/lib/utils";
 
 const LABELS: Record<AppLocale, string> = { en: "English", am: "አማርኛ" };
 
@@ -14,7 +14,7 @@ export function LocaleSwitcher() {
   const router = useRouter();
 
   return (
-    <div role="group" aria-label={t("language")} className="flex items-center gap-1 rounded-md border p-0.5 text-sm">
+    <div role="group" aria-label={t("language")} className="flex h-8 items-center rounded-md border border-border p-0.5">
       {routing.locales.map((l) => (
         <button
           key={l}
@@ -22,10 +22,7 @@ export function LocaleSwitcher() {
           lang={l}
           aria-pressed={l === locale}
           onClick={() => router.replace(pathname, { locale: l })}
-          className={cn(
-            "rounded px-2 py-1 transition-colors",
-            l === locale ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted",
-          )}
+          className={cn("flex h-full items-center rounded-sm px-2.5 text-xs", l === locale ? "bg-muted font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")}
         >
           {LABELS[l]}
         </button>
