@@ -1653,6 +1653,52 @@
       }
     },
     "/api/v1/holidays/{id}": {
+      "get": {
+        "operationId": "getHoliday",
+        "summary": "One holiday as stored (its base date, not an occurrence) with the ETag for If-Match",
+        "tags": [
+          "Holidays"
+        ],
+        "responses": {
+          "200": {
+            "description": "The holiday",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Holiday"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
       "put": {
         "operationId": "updateHoliday",
         "summary": "Change (needs approval)",

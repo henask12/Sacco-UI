@@ -55,6 +55,19 @@ describe("staff contract", () => {
     const paramNames = (spec: any, op: any) =>
       (op.parameters ?? []).map((p: any) => (p.$ref ? spec.components.parameters[p.$ref.split("/").pop()].name : p.name));
 
+    it("every write that needs If-Match has a read that returns the ETag to send", async () => {
+      const all = await ops();
+      const missing: string[] = [];
+      for (const o of all) {
+        if (!paramNames(o.spec, o.op).includes("If-Match")) continue;
+        const recordPath = o.path.replace(/\/(activate|deactivate|approve|reject|return)$/, "");
+        const read = all.find((r) => r.path === recordPath && r.method === "get");
+        const headers = read?.op.responses?.["200"]?.headers ?? {};
+        if (!Object.keys(headers).some((h) => h.toLowerCase() === "etag")) missing.push(`${o.method.toUpperCase()} ${o.path}`);
+      }
+      expect(missing).toEqual([]);
+    });
+
     it("every settings write answers 202 with a ChangeRequestRef", async () => {
       const writes = (await ops()).filter((o) => SETTINGS_PATHS.test(o.path) && ["put", "post", "delete"].includes(o.method));
       expect(writes.length).toBeGreaterThanOrEqual(12);

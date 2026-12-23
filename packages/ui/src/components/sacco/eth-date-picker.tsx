@@ -134,10 +134,12 @@ export interface EthDatePickerProps {
   min?: string;
   max?: string;
   placeholder?: string;
+  /** Names of the calendar's arrows and selects, in the page's language (English by default). */
+  labels?: EthCalendarProps["labels"];
 }
 
 /** Date field for both calendars. The value is always a Gregorian ISO date (docs/13). */
-export function EthDatePicker({ label, value, onChange, calendar, locale, min, max, placeholder = "" }: EthDatePickerProps) {
+export function EthDatePicker({ label, value, onChange, calendar, locale, min, max, placeholder = "", labels }: EthDatePickerProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
 
@@ -171,11 +173,13 @@ export function EthDatePicker({ label, value, onChange, calendar, locale, min, m
           <CalendarDays aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         </Popover.Trigger>
         <Popover.Portal>
-          <Popover.Positioner sideOffset={4} align="start">
+          {/* isolate z-50, as the shadcn popover: the calendar must open above a dialog that holds the field. */}
+          <Popover.Positioner sideOffset={4} align="start" className="isolate z-50">
             <Popover.Popup className="rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-md outline-none">
               <EthCalendar
                 value={value || undefined}
                 locale={locale}
+                labels={labels}
                 min={min}
                 max={max}
                 onSelect={(iso) => {

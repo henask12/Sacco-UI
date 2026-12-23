@@ -40,6 +40,19 @@ async function decide(sandbox: string, role: string, id: string, decision: "appr
 }
 
 describe("Module 1a sample data", () => {
+  it("reads one holiday with an ETag, and a change sent with it is accepted", async () => {
+    const sb = newSandbox();
+    const api = as("TENANT_ADMIN", sb);
+    const { data: list } = await api.GET("/api/v1/holidays", { params: { query: { from: "2026-09-11", to: "2027-09-10" } } });
+    const genna = list!.items.find((h) => h.nameEn.startsWith("Genna"))!;
+    const { data, response } = await api.GET("/api/v1/holidays/{id}", { params: { path: { id: genna.id } } });
+    expect(data!.nameEn).toBe(genna.nameEn);
+    const etag = response.headers.get("etag")!;
+    expect(etag).toMatch(/^W\/"\d+"$/);
+    const { response: removed } = await api.DELETE("/api/v1/holidays/{id}", { params: { path: { id: genna.id }, header: { "If-Match": etag } } });
+    expect(removed.status).toBe(202);
+  });
+
   it("names the record of a change request in the reader's language, whoever submitted it", async () => {
     const sb = newSandbox();
     const { data: ref } = await createBranch(sb);

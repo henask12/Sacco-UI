@@ -361,3 +361,91 @@ test.describe("reference lists", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Hold reasons" })).toBeVisible();
   });
 });
+
+test.describe("holidays", () => {
+  const row = (page: Page, name: string) => page.getByRole("row").filter({ hasText: name });
+
+  test("2019 E.C. lists Enkutatash on Meskerem 1 and Genna on Tahsas 29", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await page.goto("/en/settings/holidays");
+    await expect(page.getByTestId("holiday-year")).toHaveText("2019");
+    await expect(row(page, "Enkutatash")).toContainText("Meskerem 1, 2019");
+    await expect(row(page, "Genna")).toContainText("Tahsas 29, 2019");
+    await expect(row(page, "Eid al-Adha")).toContainText("Pending approval");
+  });
+
+  test("switching to Gregorian lists the 2027 holidays", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await page.goto("/en/settings/holidays");
+    await page.getByRole("banner").getByRole("group", { name: "Calendar" }).getByRole("button", { name: "Gregorian" }).click();
+    await expect(page.getByTestId("holiday-year")).toHaveText("2026");
+    await page.getByRole("button", { name: "Next year" }).click();
+    await expect(page.getByTestId("holiday-year")).toHaveText("2027");
+    await expect(row(page, "Genna")).toContainText("7 Jan 2027");
+    await expect(row(page, "International Labour Day")).toContainText("1 May 2027");
+    await page.getByRole("button", { name: "Previous year" }).click();
+    await expect(page.getByTestId("holiday-year")).toHaveText("2026");
+    await expect(row(page, "Enkutatash")).toBeVisible();
+  });
+
+  test("adding a holiday sends it for approval", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await page.goto("/en/settings/holidays");
+    await page.getByRole("button", { name: "Add holiday" }).click();
+    const dialog = page.getByRole("dialog", { name: "New holiday" });
+    await dialog.getByRole("button", { name: /^Date/ }).click();
+    await page.getByRole("combobox", { name: "Year" }).selectOption("2019");
+    await page.getByRole("combobox", { name: "Month" }).selectOption({ label: "Megabit" });
+    await page.getByRole("button", { name: "Megabit 15, 2019" }).click();
+    await dialog.getByRole("textbox", { name: "Name (English)" }).fill("Sample closing day");
+    await dialog.getByRole("textbox", { name: "Name (Amharic)" }).fill("የናሙና ዝግ ቀን");
+    await choose(page, "Repeats", "Does not repeat");
+    await dialog.getByRole("button", { name: "Submit for approval" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByText("Sent for approval. Nothing changes until another user approves it.")).toBeVisible();
+    await expect(row(page, "Sample closing day")).toContainText("Megabit 15, 2019");
+    await expect(row(page, "Sample closing day")).toContainText("Pending approval");
+  });
+
+  test("removing a holiday needs approval", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await page.goto("/en/settings/holidays");
+    await row(page, "Meskel").getByRole("button", { name: /^Remove/ }).click();
+    await page.getByRole("alertdialog", { name: "Remove this holiday?" }).getByRole("button", { name: "Remove" }).click();
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    await expect(page.getByText("Sent for approval. Nothing changes until another user approves it.")).toBeVisible();
+    await expect(row(page, "Meskel")).toContainText("Pending");
+    await expect(row(page, "Meskel").getByRole("button", { name: /^Remove/ })).toBeDisabled();
+    await switchRole(context, baseURL!, "MANAGER");
+    await page.goto("/en/approvals");
+    await page.getByRole("link", { name: "Meskel" }).click();
+    await page.getByRole("button", { name: "Approve" }).click();
+    await page.getByRole("dialog", { name: "Approve this change?" }).getByRole("button", { name: "Approve" }).click();
+    await expect(page.getByTestId("request-status")).toHaveText("Approved");
+    await page.goto("/en/settings/holidays");
+    await expect(row(page, "Enkutatash")).toBeVisible();
+    await expect(row(page, "Meskel")).toHaveCount(0);
+  });
+
+  test("the page shows the tenant's holiday shift rule", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await page.goto("/en/settings/holidays");
+    const note = page.getByTestId("holiday-rule");
+    await expect(note).toContainText("Move to the next working day");
+    await expect(note).toContainText("Monday, Tuesday, Wednesday, Thursday, Friday, Saturday");
+    await note.getByRole("link", { name: "Change in organisation settings" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Organisation" })).toBeVisible();
+  });
+
+  test("holidays fit a phone and pass axe in en and am", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    for (const locale of ["en", "am"]) {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(`/${locale}/settings/holidays`);
+      await expect(page.getByRole("table")).toBeVisible();
+      expect((await new AxeBuilder({ page }).analyze()).violations.filter(serious)).toEqual([]);
+      await page.setViewportSize({ width: 390, height: 844 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth <= 0)).toBe(true);
+    }
+  });
+});

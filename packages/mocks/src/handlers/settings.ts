@@ -266,6 +266,10 @@ function holidayHandlers(seed: Seed) {
       const data: HolidayInput = { date: body.date, nameEn: body.nameEn.trim(), nameAm: body.nameAm.trim(), recurrence: body.recurrence };
       return HttpResponse.json(proposeCreate(ctx.sb, "HOLIDAY", ctx.sb.holidays, data, label(data), ctx.actor), { status: 202 });
     }))),
+    http.get(`${base}/:id`, route(seed, "settings.view", (ctx) => {
+      const r = getOr404(ctx.sb.holidays, segment(ctx.request, 1));
+      return HttpResponse.json({ ...r.data, id: r.id, status: r.status, pendingChange: pending(ctx.sb, r.pendingChangeId) }, { headers: { ETag: etagOf(r.version) } });
+    })),
     http.put(`${base}/:id`, route(seed, "settings.edit", async (ctx) => {
       const r = getOr404(ctx.sb.holidays, segment(ctx.request, 1));
       requireIfMatch(ctx.request, r.version);

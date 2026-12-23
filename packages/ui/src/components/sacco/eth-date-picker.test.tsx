@@ -81,3 +81,23 @@ describe("EthDatePicker", () => {
     expect(onChange).toHaveBeenCalledWith("2026-12-24");
   });
 });
+
+describe("EthDatePicker labels", () => {
+  it("passes its labels to the calendar, so Amharic pages name the month, year and arrows in Amharic", async () => {
+    render(
+      <EthDatePicker
+        label="ቀን"
+        value="2026-12-22"
+        onChange={() => undefined}
+        calendar="ethiopian"
+        locale="am"
+        labels={{ previousMonth: "ያለፈው ወር", nextMonth: "የሚቀጥለው ወር", month: "ወር", year: "ዓመት" }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /ቀን/ }));
+    expect(await screen.findByRole("button", { name: "ያለፈው ወር" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "የሚቀጥለው ወር" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "ወር" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "ዓመት" })).toBeInTheDocument();
+  });
+});
