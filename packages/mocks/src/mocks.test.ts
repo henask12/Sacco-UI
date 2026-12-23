@@ -69,6 +69,13 @@ describe("staff sample data", () => {
     expect((await res.json()).code).toBe("MOCK_ROUTE_NOT_IMPLEMENTED");
   });
 
+  it("tenant admin edits settings, manager approves them, and no role holds both", () => {
+    expect(DEV_ROLE_PERMISSIONS.TENANT_ADMIN).toEqual(expect.arrayContaining(["settings.edit", "audit.view"]));
+    expect(DEV_ROLE_PERMISSIONS.MANAGER).toContain("masterdata.approve");
+    expect(DEV_ROLE_PERMISSIONS.AUDITOR).not.toContain("settings.edit");
+    expect(SOD_PAIRS).toContainEqual(["settings.edit", "masterdata.approve"]);
+  });
+
   it("no dev role holds both permissions of a segregation-of-duties pair", () => {
     for (const [role, perms] of Object.entries(DEV_ROLE_PERMISSIONS))
       for (const [a, b] of SOD_PAIRS)

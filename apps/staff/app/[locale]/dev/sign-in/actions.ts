@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { resolveApiMode } from "@/lib/api-mode";
-import { DEV_EXPIRED_COOKIE, DEV_ROLE_COOKIE, DEV_SUSPENDED_COOKIE } from "@/lib/dev-cookies";
+import { DEV_EXPIRED_COOKIE, DEV_ROLE_COOKIE, DEV_SANDBOX_COOKIE, DEV_SUSPENDED_COOKIE } from "@/lib/dev-cookies";
 
 /** Development sign-in: remembers the chosen sample role. Refused outside sample-data mode. */
 export async function signInAs(formData: FormData) {
@@ -20,6 +20,7 @@ export async function signInAs(formData: FormData) {
 
   const jar = await cookies();
   jar.set(DEV_ROLE_COOKIE, role, { httpOnly: true, sameSite: "lax", path: "/" });
+  if (!jar.get(DEV_SANDBOX_COOKIE)) jar.set(DEV_SANDBOX_COOKIE, crypto.randomUUID(), { httpOnly: true, sameSite: "lax", path: "/" });
   jar.delete(DEV_EXPIRED_COOKIE);
   jar.delete(DEV_SUSPENDED_COOKIE);
   redirect(`/${locale}`);

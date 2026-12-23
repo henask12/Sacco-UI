@@ -7,7 +7,9 @@ import { sessionExpiryMiddleware } from "./session-expiry";
  * sends the user to sign-in (development sign-in now, the IAM in Phase 1A).
  */
 export function createBrowserStaffApi(options: { baseUrl?: string; onExpired?(): void; fetch?: (input: Request) => Promise<Response> } = {}) {
-  const api = createStaffApi({ baseUrl: options.baseUrl ?? "/api/proxy", ...(options.fetch ? { fetch: options.fetch } : {}) });
+  // Names from the API (regions, branches, staff) come in the page's language, not the browser's (docs/13).
+  const lang = typeof document === "undefined" ? "en" : document.documentElement.lang || "en";
+  const api = createStaffApi({ baseUrl: options.baseUrl ?? "/api/proxy", headers: { "Accept-Language": lang }, ...(options.fetch ? { fetch: options.fetch } : {}) });
   // A full reload on purpose: it drops client state from the expired session and re-runs the sign-in check.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   const reload = () => window.location.assign(`/${document.documentElement.lang || "en"}`);

@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { AppShell } from "@/components/shell/app-shell";
 import { routing } from "@/i18n/routing";
 import { resolveApiMode } from "@/lib/api-mode";
+import { CalendarProvider } from "@/lib/calendar-context";
 import { getCalendarPreference } from "@/lib/calendar-preference";
 import { SessionProvider } from "@/lib/permissions";
 import { getSession } from "@/lib/session";
@@ -22,9 +23,11 @@ export default async function SignedInLayout({ children, params }: { children: R
 
   return (
     <SessionProvider session={session}>
-      <AppShell session={session} locale={locale} calendar={calendar} sampleData={sampleData}>
-        {children}
-      </AppShell>
+      <CalendarProvider calendar={calendar}>
+        <AppShell session={session} locale={locale} calendar={calendar} sampleData={sampleData}>
+          {children}
+        </AppShell>
+      </CalendarProvider>
     </SessionProvider>
   );
 }

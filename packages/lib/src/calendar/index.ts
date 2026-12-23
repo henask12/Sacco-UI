@@ -139,6 +139,12 @@ export const WEEKDAY_NAMES = {
   am: ["እሑድ", "ሰኞ", "ማክሰኞ", "ረቡዕ", "ሐሙስ", "ዓርብ", "ቅዳሜ"],
 } as const;
 
+/** Full weekday names, Sunday first (settings and change history). Amharic names are already full words. */
+export const WEEKDAY_NAMES_LONG = {
+  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  am: WEEKDAY_NAMES.am,
+} as const;
+
 export interface MonthGridDay {
   /** Ethiopian day of the month (1-30, Pagume 1-6). */
   day: number;

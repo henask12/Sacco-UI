@@ -96,6 +96,11 @@
       "APPROVED": "የጸደቀ",
       "REJECTED": "ውድቅ የተደረገ",
       "RETURNED": "ለማስተካከያ የተመለሰ"
+    },
+    "record": {
+      "PENDING_APPROVAL": "ማጽደቅ በመጠባበቅ ላይ",
+      "ACTIVE": "ንቁ",
+      "INACTIVE": "ንቁ ያልሆነ"
     }
   },
   "role": {
@@ -115,7 +120,23 @@
     "description": "በናሙና መረጃ የሠራተኛውን መተግበሪያ ለመሞከር ሚና ይምረጡ። ይህ ገጽ በናሙና መረጃ ሁነታ ብቻ ይገኛል።"
   },
   "common": {
-    "language": "ቋንቋ"
+    "language": "ቋንቋ",
+    "cancel": "ሰርዝ",
+    "yes": "አዎ",
+    "no": "አይ",
+    "all": "ሁሉም",
+    "search": "ፈልግ",
+    "edit": "አስተካክል",
+    "retry": "እንደገና ይሞክሩ",
+    "loadFailed": "ይህ ሊጫን አልቻለም።",
+    "errorCode": "የስህተት ኮድ",
+    "previous": "ያለፈው",
+    "next": "ቀጣይ",
+    "pageOf": "ገጽ {page} ከ{pages}",
+    "noPermissionTitle": "ይህን ገጽ መክፈት አይችሉም",
+    "noPermission": "ሚናዎ ይህን አያካትትም። ካስፈለገዎ አስተዳዳሪዎን ይጠይቁ።",
+    "notFound": "ይህ መዝገብ የለም ወይም ተወግዷል።",
+    "breadcrumb": "የገጽ መንገድ"
   },
   "errors": {
     "title": "የሆነ ችግር ተፈጥሯል",
@@ -127,5 +148,275 @@
     "goHome": "ወደ መነሻ ይሂዱ",
     "noAccessTitle": "የሠራተኞች መተግበሪያውን መጠቀም አይችሉም",
     "noAccess": "መለያዎ የንቁ ሳኮ የሠራተኛ መለያ አይደለም። ስህተት ነው ብለው ካሰቡ የሥርዓት አስተዳዳሪውን ያነጋግሩ።"
+  },
+  "approvals": {
+    "title": "ማጽደቂያዎች",
+    "tabs": {
+      "toDecide": "የሚወሰኑ",
+      "mine": "በእኔ የቀረቡ",
+      "all": "ሁሉም"
+    },
+    "changeRequest": "የለውጥ ጥያቄ",
+    "columns": {
+      "entity": "መዝገብ",
+      "action": "ለውጥ",
+      "submittedBy": "ያቀረበው",
+      "submittedAt": "የቀረበበት ቀን",
+      "status": "ሁኔታ"
+    },
+    "filters": {
+      "entityType": "የመዝገብ ዓይነት",
+      "status": "ሁኔታ"
+    },
+    "field": "መስክ",
+    "current": "አሁን ያለው",
+    "proposed": "የቀረበው",
+    "approve": "አጽድቅ",
+    "return": "ለማስተካከያ መልስ",
+    "reject": "ውድቅ አድርግ",
+    "comment": "አስተያየት (አማራጭ)",
+    "reason": "ምክንያት",
+    "confirmApprove": "ይህ ለውጥ ይጽደቅ?",
+    "confirmReturn": "ይህ ለውጥ ለማስተካከያ ይመለስ?",
+    "confirmReject": "ይህ ለውጥ ውድቅ ይደረግ?",
+    "ownChange": "ይህን ለውጥ ያቀረቡት እርስዎ ነዎት። የማጽደቅ መብት ያለው ሌላ ተጠቃሚ መወሰን አለበት።",
+    "alreadyDecided": "ይህ ጥያቄ በሌላ ሰው ተወስኗል።",
+    "decidedBy": "የወሰነው",
+    "decidedAt": "የተወሰነበት ቀን",
+    "decisionComment": "የተሰጠው ምክንያት",
+    "makerComment": "የአቅራቢው ማስታወሻ",
+    "openRecord": "መዝገቡን ክፈት",
+    "empty": "እርስዎን የሚጠብቅ ነገር የለም።",
+    "emptyMine": "ምንም ለውጥ አላቀረቡም።",
+    "decided": "ውሳኔው ተቀምጧል።",
+    "emptyAll": "የሚዛመድ የለውጥ ጥያቄ የለም።",
+    "description": "የቅንብር ለውጦች ሁለተኛ ሰው እስኪወስንባቸው ድረስ እዚህ ይቆያሉ።",
+    "count": "{count, plural, one {# ጥያቄ} other {# ጥያቄዎች}}"
+  },
+  "change": {
+    "action": {
+      "CREATE": "አዲስ",
+      "UPDATE": "ማሻሻያ",
+      "ACTIVATE": "ማንቃት",
+      "DEACTIVATE": "ማቦዘን",
+      "DELETE": "ማስወገድ"
+    },
+    "entity": {
+      "TENANT_SETTINGS": "የድርጅት ቅንብሮች",
+      "BRANCH": "ቅርንጫፍ",
+      "REFERENCE_ITEM": "የማጣቀሻ ዝርዝር ንጥል",
+      "HOLIDAY": "በዓል"
+    },
+    "pendingTitle": "ማጽደቅ በመጠባበቅ ላይ",
+    "pendingText": "በ{name} {date} ቀርቧል።",
+    "viewRequest": "ጥያቄውን ይመልከቱ",
+    "submit": "ለማጽደቅ አቅርብ",
+    "sent": "ለማጽደቅ ተልኳል። ሌላ ተጠቃሚ እስኪያጸድቀው ድረስ ምንም አይለወጥም።",
+    "stale": "ይህን መዝገብ ሌላ ሰው ለውጦታል። የቅርብ ጊዜውን ለማየት እንደገና ይጫኑ፤ ገጹን እስኪለቁ ድረስ ያደረጉት ለውጥ ይቆያል።",
+    "reload": "እንደገና ጫን",
+    "locked": "ለውጥ ማጽደቅ እየጠበቀ ነው። ከተወሰነ በኋላ እንደገና ማስተካከል ይችላሉ።",
+    "none": "የለም",
+    "history": "ታሪክ",
+    "loadMore": "ተጨማሪ ጫን",
+    "fromIp": "ከ{ip}",
+    "noHistory": "እስካሁን የተመዘገበ ለውጥ የለም።",
+    "audit": {
+      "SUBMIT": "ቀረበ",
+      "APPROVE": "ጸደቀ",
+      "REJECT": "ውድቅ ተደረገ",
+      "RETURN": "ተመለሰ"
+    }
+  },
+  "settings": {
+    "title": "ቅንብሮች",
+    "organisation": "ድርጅት",
+    "organisationDesc": "ቀን መቁጠሪያ፣ ማጠጋጋት፣ የሥራ ቀናት፣ ታክስ እና መጠባበቂያ።",
+    "branches": "ቅርንጫፎች",
+    "branchesDesc": "የቅርንጫፍ ቢሮዎች እና ሥራ አስኪያጆቻቸው።",
+    "referenceLists": "የማጣቀሻ ዝርዝሮች",
+    "referenceListsDesc": "የአባላት ምድቦች፣ የሰነድ ዓይነቶች፣ የብድር ዓላማዎች እና ሌሎች ዝርዝሮች።",
+    "holidays": "በዓላት",
+    "holidaysDesc": "ሕዝባዊ በዓላት እና የሥራ ያልሆኑ ቀናት።",
+    "profile": "የሳኮ ዝርዝሮች",
+    "profileNote": "እነዚህን ዝርዝሮች የመድረኩ አስተዳዳሪ ያሻሽላል።",
+    "sectionCalendar": "ቀን መቁጠሪያ እና ቀናት",
+    "sectionMoney": "ገንዘብ እና ወለድ",
+    "sectionTaxes": "ታክስ እና መጠባበቂያ",
+    "sectionLanguage": "ቋንቋ",
+    "notApplied": "የማይተገበር ከሆነ ባዶ ይተዉት",
+    "workingDaysRequired": "ቢያንስ አንድ የሥራ ቀን ይምረጡ።",
+    "fiscalMonth": "ወር",
+    "fiscalDay": "ቀን",
+    "profileFields": {
+      "legalName": "ሕጋዊ ስም",
+      "registrationNumber": "የምዝገባ ቁጥር",
+      "registeringAuthority": "መዝጋቢ አካል",
+      "region": "ክልል",
+      "address": "አድራሻ",
+      "contactPhone": "ስልክ",
+      "contactEmail": "ኢሜይል",
+      "status": "ሁኔታ"
+    }
+  },
+  "codes": {
+    "registeringAuthority": {
+      "FEDERAL": "ፌዴራል",
+      "REGIONAL": "ክልላዊ"
+    },
+    "displayCalendar": {
+      "ETHIOPIAN": "ኢትዮጵያ",
+      "GREGORIAN": "ግሪጎሪያን"
+    },
+    "scheduleCalendar": {
+      "ETHIOPIAN": "ኢትዮጵያ",
+      "GREGORIAN": "ግሪጎሪያን"
+    },
+    "pagumeRule": {
+      "SKIP_PAGUME": "ጳጉሜ የክፍያ ቀን አይሆንም"
+    },
+    "roundingMode": {
+      "HALF_UP": "ግማሽ ወደ ላይ (0.005 ወደ ላይ)",
+      "HALF_EVEN": "ግማሽ ወደ ጥንድ ቁጥር"
+    },
+    "dayCountBasis": {
+      "ACTUAL_365": "ትክክለኛ/365",
+      "ACTUAL_360": "ትክክለኛ/360",
+      "THIRTY_360": "30/360 (ወር 30 ቀን)"
+    },
+    "holidayShiftRule": {
+      "NEXT_WORKING_DAY": "ወደ ቀጣዩ የሥራ ቀን ይዛወራል",
+      "PREVIOUS_WORKING_DAY": "ወደ ቀዳሚው የሥራ ቀን ይዛወራል",
+      "NO_SHIFT": "ቀኑ አይለወጥም"
+    },
+    "accountingBasis": {
+      "ACCRUAL": "በተጠራቀመ መሠረት",
+      "CASH": "በጥሬ ገንዘብ መሠረት"
+    },
+    "defaultLanguage": {
+      "am": "አማርኛ",
+      "en": "እንግሊዝኛ"
+    },
+    "recurrence": {
+      "NONE": "አይደገምም",
+      "YEARLY_ETHIOPIAN": "በየዓመቱ በተመሳሳይ የኢትዮጵያ ቀን",
+      "YEARLY_GREGORIAN": "በየዓመቱ በተመሳሳይ የግሪጎሪያን ቀን"
+    }
+  },
+  "changeFields": {
+    "TENANT_SETTINGS": {
+      "displayCalendar": "የማሳያ ቀን መቁጠሪያ",
+      "fiscalYearStart": "የበጀት ዓመት መጀመሪያ",
+      "scheduleCalendar": "የክፍያ መርሐ ግብር ቀን መቁጠሪያ",
+      "pagumeRule": "ጳጉሜ",
+      "roundingMode": "ማጠጋጋት",
+      "dayCountBasis": "የቀን ቆጠራ መሠረት",
+      "workingDays": "የሥራ ቀናት",
+      "holidayShiftRule": "በበዓል ቀን የሚውል የክፍያ ቀን",
+      "accountingBasis": "የሂሳብ አያያዝ መሠረት",
+      "defaultLanguage": "ነባሪ ቋንቋ",
+      "withholdingTaxOnInterest": "በወለድ ላይ ተቀናሽ ግብር",
+      "withholdingTaxOnDividend": "በትርፍ ድርሻ ላይ ተቀናሽ ግብር",
+      "statutoryReserveRate": "ሕጋዊ መጠባበቂያ",
+      "loanableFundsCapRate": "ለብድር የሚውል ገንዘብ ገደብ",
+      "baseCurrency": "ገንዘብ",
+      "currencyDecimals": "የአስርዮሽ ቦታዎች"
+    },
+    "BRANCH": {
+      "code": "ኮድ",
+      "nameEn": "ስም (እንግሊዝኛ)",
+      "nameAm": "ስም (አማርኛ)",
+      "regionId": "ክልል",
+      "zoneId": "ዞን ወይም ክፍለ ከተማ",
+      "woredaId": "ወረዳ",
+      "kebele": "ቀበሌ",
+      "phone": "ስልክ",
+      "managerId": "ሥራ አስኪያጅ",
+      "status": "ሁኔታ"
+    },
+    "REFERENCE_ITEM": {
+      "code": "ኮድ",
+      "nameEn": "ስም (እንግሊዝኛ)",
+      "nameAm": "ስም (አማርኛ)",
+      "sortOrder": "ቅደም ተከተል",
+      "isMandatory": "ግዴታ",
+      "hasExpiry": "የማብቂያ ቀን አለው",
+      "defaultHaircutRate": "ነባሪ የዋጋ ቅናሽ",
+      "status": "ሁኔታ"
+    },
+    "HOLIDAY": {
+      "date": "ቀን",
+      "nameEn": "ስም (እንግሊዝኛ)",
+      "nameAm": "ስም (አማርኛ)",
+      "recurrence": "ይደገማል"
+    }
+  },
+  "branches": {
+    "new": "አዲስ ቅርንጫፍ",
+    "editTitle": "ቅርንጫፍ አስተካክል",
+    "activate": "አንቃ",
+    "deactivate": "አቦዝን",
+    "confirmActivate": "ይህ ቅርንጫፍ ይንቃ?",
+    "confirmDeactivate": "ይህ ቅርንጫፍ ይቦዝን?",
+    "codeLocked": "ይህ ኮድ በጥቅም ላይ ስለሆነ መለወጥ አይቻልም።",
+    "search": "ቅርንጫፎችን ፈልግ",
+    "empty": "የሚዛመድ ቅርንጫፍ የለም።",
+    "details": "ዝርዝሮች",
+    "choose": "ይምረጡ…",
+    "count": "{count, plural, one {# ቅርንጫፍ} other {# ቅርንጫፎች}}",
+    "name": "ስም"
+  },
+  "references": {
+    "list": {
+      "MEMBER_CATEGORY": "የአባላት ምድቦች",
+      "KYC_DOCUMENT_TYPE": "የማንነት ማረጋገጫ ሰነድ ዓይነቶች",
+      "RELATIONSHIP_TYPE": "የዝምድና ዓይነቶች",
+      "OCCUPATION": "ሙያዎች",
+      "LOAN_PURPOSE": "የብድር ዓላማዎች",
+      "COLLATERAL_TYPE": "የመያዣ ዓይነቶች",
+      "EXIT_REASON": "የመልቀቂያ ምክንያቶች",
+      "REJECTION_REASON": "ውድቅ የማድረጊያ ምክንያቶች",
+      "REVERSAL_REASON": "የመሰረዣ ምክንያቶች",
+      "HOLD_REASON": "የእገዳ ምክንያቶች"
+    },
+    "add": "ንጥል አክል",
+    "addTitle": "አዲስ ንጥል",
+    "editTitle": "ንጥል አስተካክል",
+    "empty": "ይህ ዝርዝር እስካሁን ንጥል የለውም።",
+    "confirmActivate": "ይህ ንጥል ይንቃ?",
+    "confirmDeactivate": "ይህ ንጥል ይቦዝን?",
+    "actions": "ተግባራት"
+  },
+  "holidays": {
+    "add": "በዓል አክል",
+    "addTitle": "አዲስ በዓል",
+    "editTitle": "በዓል አስተካክል",
+    "remove": "አስወግድ",
+    "confirmRemove": "ይህ በዓል ይወገድ?",
+    "year": "ዓመት",
+    "previousYear": "ያለፈው ዓመት",
+    "nextYear": "የሚቀጥለው ዓመት",
+    "empty": "በዚህ ዓመት በዓል የለም።",
+    "ruleNote": "በበዓል ወይም በሥራ ያልሆነ ቀን የሚውሉ የክፍያ ቀናት፦ {rule}። የሥራ ቀናት፦ {days}።",
+    "changeRule": "በድርጅት ቅንብሮች ይቀይሩ"
+  },
+  "problems": {
+    "APR_SELF_APPROVAL": "የራስዎን ለውጥ ማጽደቅ አይችሉም።",
+    "APR_ALREADY_DECIDED": "ይህ ጥያቄ በሌላ ሰው ተወስኗል።",
+    "APR_COMMENT_REQUIRED": "ምክንያት ያስፈልጋል።",
+    "MD_CHANGE_PENDING": "ለውጥ ቀደም ሲል ማጽደቅ እየጠበቀ ነው።",
+    "MD_CODE_LOCKED": "ይህ ኮድ በጥቅም ላይ ስለሆነ መለወጥ አይቻልም።",
+    "BR_CODE_TAKEN": "ይህን ኮድ ሌላ ቅርንጫፍ ይጠቀምበታል።",
+    "REF_CODE_TAKEN": "ይህን ኮድ በዚህ ዝርዝር ውስጥ ሌላ ንጥል ይጠቀምበታል።",
+    "REF_FIELD_NOT_ALLOWED": "ይህ መስክ ለዚህ ዝርዝር አይሠራም።",
+    "HOL_DATE_TAKEN": "በዚህ ቀን ቀደም ሲል በዓል አለ።",
+    "HOL_RANGE_TOO_LONG": "አንድ ዓመት ወይም ከዚያ ያነሰ ጊዜ ይምረጡ።",
+    "PRECONDITION_REQUIRED": "ገጹን እንደገና ጭነው ይሞክሩ።",
+    "VALIDATION_FAILED": "ምልክት የተደረገባቸውን መስኮች ያረጋግጡ።",
+    "required": "ያስፈልጋል",
+    "invalidCode": "ትላልቅ ፊደላትን፣ አሃዞችን እና ሰረዝን ይጠቀሙ።",
+    "invalidPhone": "ከ9 እስከ 13 አሃዞች ያስገቡ፤ በ+ መጀመር ይችላል።",
+    "rateRange": "ከ0 እስከ 100% ያለ ዋጋ ያስገቡ።",
+    "NETWORK_ERROR": "ከአገልጋዩ ጋር መገናኘት አልተቻለም። ግንኙነቱን አረጋግጠው እንደገና ይሞክሩ፤ ሁለት ጊዜ አይላክም።",
+    "MD_NO_CHANGES": "ምንም የተለወጠ ነገር የለም።"
   }
 }

@@ -16,7 +16,7 @@ export default defineConfig({
     { name: "staff-desktop", testMatch: /staff\.smoke\.spec\.ts/, use: { ...devices["Desktop Chrome"], baseURL: "http://127.0.0.1:3100" } },
     {
       name: "staff-sample-data",
-      testMatch: /staff\.(session|pages|shell)\.spec\.ts/,
+      testMatch: /staff\.(session|pages|shell|approvals|settings)\.spec\.ts/,
       use: { ...devices["Desktop Chrome"], baseURL: "http://127.0.0.1:3200" },
     },
     { name: "portal-mobile", testMatch: /portal\..*spec\.ts/, use: { ...devices["Pixel 7"], baseURL: "http://127.0.0.1:3101" } },

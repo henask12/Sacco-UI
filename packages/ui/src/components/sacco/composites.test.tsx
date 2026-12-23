@@ -82,6 +82,15 @@ function ControlledRate({ onChange }: { onChange: (v: string) => void }) {
 }
 
 describe("RateInput", () => {
+  it("tells the form when the text on screen can't be read, and when it can again", () => {
+    const onTextInvalid = vi.fn();
+    render(<RateInput aria-label="Rate" value="" onChange={() => undefined} onTextInvalid={onTextInvalid} />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Rate" }), { target: { value: "abc" } });
+    expect(onTextInvalid).toHaveBeenLastCalledWith(true);
+    fireEvent.change(screen.getByRole("textbox", { name: "Rate" }), { target: { value: "12.5" } });
+    expect(onTextInvalid).toHaveBeenLastCalledWith(false);
+  });
+
   it("shows a fraction as a percentage and emits a 6-decimal fraction", () => {
     const onChange = vi.fn();
     render(<ControlledRate onChange={onChange} />);

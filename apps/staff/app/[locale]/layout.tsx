@@ -8,6 +8,7 @@ import "@fontsource-variable/noto-sans";
 import "@fontsource/noto-sans-ethiopic/400.css";
 import "@fontsource/noto-sans-ethiopic/600.css";
 import "../globals.css";
+import { QueryProvider } from "@/lib/query/provider";
 
 type Params = Promise<{ locale: string }>;
 
@@ -29,7 +30,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   return (
     <html lang={locale}>
       <body className="min-h-dvh">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <QueryProvider>{children}</QueryProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

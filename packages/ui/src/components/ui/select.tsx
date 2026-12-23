@@ -46,11 +46,14 @@ function SelectTrigger({
       {...props}
     >
       {children}
+      {/* children={null}: Base UI's default "▼" would otherwise end up as text inside the svg. */}
       <SelectPrimitive.Icon
         render={
           <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
         }
-      />
+      >
+        {null}
+      </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )
 }

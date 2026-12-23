@@ -24,7 +24,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   { id: "payroll", labelKey: "nav.payroll", permission: "payroll.view", href: "/payroll", available: false },
   { id: "accounting", labelKey: "nav.accounting", permission: "accounting.view", href: "/accounting", available: false },
   { id: "reports", labelKey: "nav.reports", permission: "reports.view", href: "/reports", available: false },
-  { id: "settings", labelKey: "nav.settings", permission: "settings.view", href: "/settings", available: false },
+  { id: "settings", labelKey: "nav.settings", permission: "settings.view", href: "/settings", available: true },
 ];
 
 /** Groups the user can open now: built and permitted. */

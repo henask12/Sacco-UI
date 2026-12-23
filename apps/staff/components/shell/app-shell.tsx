@@ -10,6 +10,7 @@ import { CalendarSwitcher } from "./calendar-switcher";
 import { MobileNav } from "./mobile-nav";
 import { SidebarNav } from "./sidebar-nav";
 import { UserMenu } from "./user-menu";
+import { Link } from "@/i18n/navigation";
 
 export interface AppShellProps {
   session: SessionContext;
@@ -64,7 +65,7 @@ export function AppShell({ session, locale, calendar, sampleData, children }: Ap
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 md:px-6">
           <div className="flex min-w-0 items-center gap-3 lg:gap-5">
-            <MobileNav permissions={session.permissions} header={tenantMark} switches={switches} />
+            <MobileNav permissions={session.permissions} header={tenantMark} switches={switches} approvalsCount={canApprove ? session.pendingApprovalsCount : null} />
             <div className="flex min-w-0 items-center gap-2">
               <Building2 aria-hidden className="size-4 shrink-0 text-muted-foreground max-sm:hidden" />
               <span title={t("shell.branch", { name: branchName })} className="truncate text-sm font-semibold">{t("shell.branch", { name: branchName })}</span>
@@ -74,12 +75,16 @@ export function AppShell({ session, locale, calendar, sampleData, children }: Ap
           </div>
           <div data-testid="top-bar-actions" className="flex shrink-0 items-center gap-3">
             {canApprove ? (
-              <div role="group" aria-label={t("shell.approvalsWaiting", { count: session.pendingApprovalsCount })} className="flex h-8 items-center gap-2 rounded-md border border-border px-3 max-md:hidden">
-                <span aria-hidden className="text-sm">{t("shell.approvals")}</span>
-                <span aria-hidden className="flex h-5 min-w-5 items-center justify-center rounded-sm bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
+              <Link
+                href="/approvals"
+                className="flex h-8 items-center gap-2 rounded-md border border-border px-3 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring max-md:hidden"
+              >
+                <span className="text-sm">{t("shell.approvals")}</span>{" "}
+                <span aria-hidden data-testid="approvals-count" className="flex h-5 min-w-5 items-center justify-center rounded-sm bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
                   {session.pendingApprovalsCount}
                 </span>
-              </div>
+                <span className="sr-only">{t("shell.approvalsWaiting", { count: session.pendingApprovalsCount })}</span>
+              </Link>
             ) : null}
             <div className="flex items-center gap-3 max-xl:hidden">{switches}</div>
             <UserMenu name={userName} roleLabel={roleLabel} locale={locale} />
