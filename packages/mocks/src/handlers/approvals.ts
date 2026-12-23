@@ -3,12 +3,24 @@ import { MOCK_API_ORIGIN } from "../constants";
 import type { Seed } from "../seed";
 import { canDecide, decide } from "../store/change-requests";
 import { etagOf, idempotent, pageOf, readJson, requireIfMatch, route, sortBy, type Ctx } from "../store/http";
-import { MockProblem, type StoredChangeRequest } from "../store/types";
+import { MockProblem, type FieldChange, type StoredChangeRequest } from "../store/types";
+
+/** Labels of referenced values (region, manager…) in the reader's language; the stored label if the value is gone. */
+const relabel = (changes: FieldChange[], ctx: Ctx): FieldChange[] =>
+  changes.map((c) =>
+    c.type !== "REFERENCE"
+      ? c
+      : {
+          ...c,
+          beforeLabel: c.before === null ? null : (ctx.sb.labelOf(c.field, c.before, ctx.lang) ?? c.beforeLabel ?? null),
+          afterLabel: c.after === null ? null : (ctx.sb.labelOf(c.field, c.after, ctx.lang) ?? c.afterLabel ?? null),
+        },
+  );
 
 const view = (request: StoredChangeRequest, ctx: Ctx) => {
-  const { version, apply, discard, ...rest } = request;
-  void [version, apply, discard];
-  return { ...rest, canDecide: canDecide(request, ctx.actor) };
+  const { version, apply, discard, entityLabel, ...rest } = request;
+  void [version, apply, discard, entityLabel];
+  return { ...rest, changes: relabel(request.changes, ctx), entityLabel: request.entityLabel[ctx.lang], canDecide: canDecide(request, ctx.actor) };
 };
 const summary = (request: StoredChangeRequest, ctx: Ctx) => {
   const { changes, makerComment, checker, decidedAt, decisionComment, ...rest } = view(request, ctx);
@@ -62,7 +74,7 @@ export function auditHandler(seed: Seed) {
     const entityId = url.searchParams.get("entityId");
     const limit = Math.min(100, Math.max(1, Number(url.searchParams.get("limit") ?? 50) || 50));
     const start = Number(url.searchParams.get("cursor") ?? 0) || 0;
-    const all = ctx.sb.audit.filter((a) => a.entityType === entityType && a.entityId === entityId).map((a) => a.entry);
+    const all = ctx.sb.audit.filter((a) => a.entityType === entityType && a.entityId === entityId).map((a) => ({ ...a.entry, changes: relabel(a.entry.changes, ctx) }));
     const items = all.slice(start, start + limit);
     return HttpResponse.json({ items, nextCursor: start + limit < all.length ? String(start + limit) : null });
   }));

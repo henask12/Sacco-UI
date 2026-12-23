@@ -129,7 +129,14 @@
     "edit": "አስተካክል",
     "retry": "እንደገና ይሞክሩ",
     "loadFailed": "ይህ ሊጫን አልቻለም።",
-    "errorCode": "የስህተት ኮድ"
+    "errorCode": "የስህተት ኮድ",
+    "previous": "ያለፈው",
+    "next": "ቀጣይ",
+    "pageOf": "ገጽ {page} ከ{pages}",
+    "noPermissionTitle": "ይህን ገጽ መክፈት አይችሉም",
+    "noPermission": "ሚናዎ ይህን አያካትትም። ካስፈለገዎ አስተዳዳሪዎን ይጠይቁ።",
+    "notFound": "ይህ መዝገብ የለም ወይም ተወግዷል።",
+    "breadcrumb": "የገጽ መንገድ"
   },
   "errors": {
     "title": "የሆነ ችግር ተፈጥሯል",
@@ -181,7 +188,10 @@
     "openRecord": "መዝገቡን ክፈት",
     "empty": "እርስዎን የሚጠብቅ ነገር የለም።",
     "emptyMine": "ምንም ለውጥ አላቀረቡም።",
-    "decided": "ውሳኔው ተቀምጧል።"
+    "decided": "ውሳኔው ተቀምጧል።",
+    "emptyAll": "የሚዛመድ የለውጥ ጥያቄ የለም።",
+    "description": "የቅንብር ለውጦች ሁለተኛ ሰው እስኪወስንባቸው ድረስ እዚህ ይቆያሉ።",
+    "count": "{count, plural, one {# ጥያቄ} other {# ጥያቄዎች}}"
   },
   "change": {
     "action": {

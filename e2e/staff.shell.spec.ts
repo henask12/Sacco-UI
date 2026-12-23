@@ -16,7 +16,7 @@ test("desktop top bar shows branch, both business dates, language and calendar s
   await expect(date).toContainText("2026");
   await expect(banner.getByRole("group", { name: "Language" })).toBeVisible();
   await expect(banner.getByRole("group", { name: "Calendar" })).toBeVisible();
-  await expect(banner.getByLabel("3 approvals waiting for you")).toBeVisible();
+  await expect(banner.getByRole("link", { name: "Approvals 3 approvals waiting for you" })).toBeVisible();
   await expect(page.getByText("Sample data.")).toBeVisible();
 });
 

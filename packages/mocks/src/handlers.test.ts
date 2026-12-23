@@ -40,6 +40,24 @@ async function decide(sandbox: string, role: string, id: string, decision: "appr
 }
 
 describe("Module 1a sample data", () => {
+  it("names the record of a change request in the reader's language, whoever submitted it", async () => {
+    const sb = newSandbox();
+    const { data: ref } = await createBranch(sb);
+    const read = (lang: string) =>
+      createStaffApi({ baseUrl: MOCK_API_ORIGIN, headers: { [DEV_ROLE_HEADER]: "MANAGER", [DEV_SANDBOX_HEADER]: sb, "Accept-Language": lang } })
+        .GET("/api/v1/approvals/{id}", { params: { path: { id: ref!.changeRequestId } } });
+    expect((await read("am")).data!.entityLabel).toBe("ካዛንቺስ");
+    expect((await read("en")).data!.entityLabel).toBe("Kazanchis");
+    const { data: list } = await createStaffApi({ baseUrl: MOCK_API_ORIGIN, headers: { [DEV_ROLE_HEADER]: "MANAGER", [DEV_SANDBOX_HEADER]: sb, "Accept-Language": "am" } })
+      .GET("/api/v1/approvals", { params: { query: { view: "TO_DECIDE" } } });
+    expect(list!.items.map((i) => i.entityLabel)).toContain("ገርጂ");
+    // Referenced values (region, manager…) are labelled in the reader's language too (docs/13).
+    const { data: regionsAm } = await createStaffApi({ baseUrl: MOCK_API_ORIGIN, headers: { [DEV_ROLE_HEADER]: "MANAGER", [DEV_SANDBOX_HEADER]: sb, "Accept-Language": "am" } }).GET("/api/v1/lookups/regions");
+    const region = (await read("am")).data!.changes.find((c) => c.field === "regionId")!;
+    expect(region.afterLabel).toBe(regionsAm!.find((r) => r.id === region.after)!.label);
+    expect(region.afterLabel).toMatch(/[\u1200-\u137F]/);
+  });
+
   it("a submitted change stays invisible until a different user approves it", async () => {
     const sb = newSandbox();
     const { data: ref, response } = await createBranch(sb);

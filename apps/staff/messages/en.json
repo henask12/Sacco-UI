@@ -129,7 +129,14 @@
     "edit": "Edit",
     "retry": "Try again",
     "loadFailed": "This could not be loaded.",
-    "errorCode": "Error code"
+    "errorCode": "Error code",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "noPermissionTitle": "You can't open this page",
+    "noPermission": "Your role does not include this. Ask your administrator if you need it.",
+    "notFound": "This record does not exist or was removed.",
+    "breadcrumb": "Breadcrumb"
   },
   "errors": {
     "title": "Something went wrong",
@@ -181,7 +188,10 @@
     "openRecord": "Open the record",
     "empty": "Nothing is waiting for you.",
     "emptyMine": "You have not submitted any changes.",
-    "decided": "The decision is saved."
+    "decided": "The decision is saved.",
+    "emptyAll": "No change requests match.",
+    "description": "Changes to settings wait here until a second person decides them.",
+    "count": "{count, plural, one {# request} other {# requests}}"
   },
   "change": {
     "action": {

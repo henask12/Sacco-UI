@@ -27,7 +27,11 @@ export interface Stored<T> {
   codeInUse: boolean;
 }
 
-export interface StoredChangeRequest extends Omit<ChangeRequest, "canDecide"> {
+/** A record name in both languages; the API answers in the reader's language (docs/02 §1.5, docs/13). */
+export type Bilingual = { en: string; am: string };
+
+export interface StoredChangeRequest extends Omit<ChangeRequest, "canDecide" | "entityLabel"> {
+  entityLabel: Bilingual;
   version: number;
   /** Runs on approval: makes the change real. */
   apply(): void;

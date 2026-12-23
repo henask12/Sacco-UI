@@ -39,7 +39,7 @@ function settingsHandlers(seed: Seed) {
       const body = await readJson<TenantSettingsInput>(ctx.request);
       checkSettings(body);
       const settingsMap = new Map([[s.id, s]]);
-      return HttpResponse.json(proposeUpdate(ctx.sb, "TENANT_SETTINGS", settingsMap, s.id, { ...s.data, ...body }, ctx.lang === "am" ? "የድርጅት ቅንብሮች" : "Organisation settings", ctx.actor), { status: 202 });
+      return HttpResponse.json(proposeUpdate(ctx.sb, "TENANT_SETTINGS", settingsMap, s.id, { ...s.data, ...body }, { en: "Organisation settings", am: "የድርጅት ቅንብሮች" }, ctx.actor), { status: 202 });
     })),
   ];
 }
@@ -93,7 +93,7 @@ function branchHandlers(seed: Seed) {
       const body = normaliseBranch(await readJson<BranchInput>(ctx.request));
       checkBranch(body);
       if ([...ctx.sb.branches.values()].some((b) => b.data.code === body.code)) throw new MockProblem(409, "BR_CODE_TAKEN", "Another branch already uses this code");
-      return HttpResponse.json(proposeCreate(ctx.sb, "BRANCH", ctx.sb.branches, body, ctx.lang === "am" ? body.nameAm : body.nameEn, ctx.actor), { status: 202 });
+      return HttpResponse.json(proposeCreate(ctx.sb, "BRANCH", ctx.sb.branches, body, { en: body.nameEn, am: body.nameAm }, ctx.actor), { status: 202 });
     }))),
     http.get(`${base}/:id`, route(seed, "settings.view", (ctx) => {
       const r = getOr404(ctx.sb.branches, segment(ctx.request, 1));
@@ -106,13 +106,13 @@ function branchHandlers(seed: Seed) {
       checkBranch(body);
       if (r.codeInUse && body.code !== r.data.code) throw new MockProblem(422, "MD_CODE_LOCKED", "This code is in use and can't change");
       if ([...ctx.sb.branches.values()].some((b) => b.id !== r.id && b.data.code === body.code)) throw new MockProblem(409, "BR_CODE_TAKEN", "Another branch already uses this code");
-      return HttpResponse.json(proposeUpdate(ctx.sb, "BRANCH", ctx.sb.branches, r.id, body, ctx.lang === "am" ? body.nameAm : body.nameEn, ctx.actor), { status: 202 });
+      return HttpResponse.json(proposeUpdate(ctx.sb, "BRANCH", ctx.sb.branches, r.id, body, { en: body.nameEn, am: body.nameAm }, ctx.actor), { status: 202 });
     })),
     ...(["activate", "deactivate"] as const).map((verb) =>
       http.post(`${base}/:id/${verb}`, route(seed, "settings.edit", (ctx) => idempotent(ctx, () => {
         const r = getOr404(ctx.sb.branches, segment(ctx.request, 2));
         requireIfMatch(ctx.request, r.version);
-        return HttpResponse.json(proposeStatus(ctx.sb, "BRANCH", ctx.sb.branches, r.id, verb === "activate" ? "ACTIVE" : "INACTIVE", ctx.lang === "am" ? r.data.nameAm : r.data.nameEn, ctx.actor), { status: 202 });
+        return HttpResponse.json(proposeStatus(ctx.sb, "BRANCH", ctx.sb.branches, r.id, verb === "activate" ? "ACTIVE" : "INACTIVE", { en: r.data.nameEn, am: r.data.nameAm }, ctx.actor), { status: 202 });
       }))),
     ),
   ];
@@ -166,7 +166,7 @@ function referenceHandlers(seed: Seed) {
     return { ...data, id: r.id, status: r.status, codeInUse: r.codeInUse, pendingChange: pending(sb, r.pendingChangeId) };
   };
   const itemsOf = (sb: Sandbox, list: ReferenceListCode) => [...sb.referenceItems.values()].filter((r) => r.data.list === list);
-  const label = (ctx: Ctx, d: { nameEn: string; nameAm: string }) => (ctx.lang === "am" ? d.nameAm : d.nameEn);
+  const label = (d: { nameEn: string; nameAm: string }) => ({ en: d.nameEn, am: d.nameAm });
   return [
     http.get(base, route(seed, "settings.view", (ctx) => {
       const url = new URL(ctx.request.url);
@@ -181,7 +181,7 @@ function referenceHandlers(seed: Seed) {
       const list = listOf(ctx.request, 2);
       const item = normaliseItem(list, await readJson<ReferenceItemInput>(ctx.request));
       if (itemsOf(ctx.sb, list).some((r) => r.data.code === item.code)) throw new MockProblem(409, "REF_CODE_TAKEN", "Another item in this list already uses this code");
-      return HttpResponse.json(proposeCreate(ctx.sb, "REFERENCE_ITEM", ctx.sb.referenceItems, item, label(ctx, item), ctx.actor), { status: 202 });
+      return HttpResponse.json(proposeCreate(ctx.sb, "REFERENCE_ITEM", ctx.sb.referenceItems, item, label(item), ctx.actor), { status: 202 });
     }))),
     http.get(`${base}/:id`, route(seed, "settings.view", (ctx) => {
       listOf(ctx.request, 3);
@@ -195,14 +195,14 @@ function referenceHandlers(seed: Seed) {
       const item = normaliseItem(list, await readJson<ReferenceItemInput>(ctx.request));
       if (r.codeInUse && item.code !== r.data.code) throw new MockProblem(422, "MD_CODE_LOCKED", "This code is in use and can't change");
       if (itemsOf(ctx.sb, list).some((o) => o.id !== r.id && o.data.code === item.code)) throw new MockProblem(409, "REF_CODE_TAKEN", "Another item in this list already uses this code");
-      return HttpResponse.json(proposeUpdate(ctx.sb, "REFERENCE_ITEM", ctx.sb.referenceItems, r.id, item, label(ctx, item), ctx.actor), { status: 202 });
+      return HttpResponse.json(proposeUpdate(ctx.sb, "REFERENCE_ITEM", ctx.sb.referenceItems, r.id, item, label(item), ctx.actor), { status: 202 });
     })),
     ...(["activate", "deactivate"] as const).map((verb) =>
       http.post(`${base}/:id/${verb}`, route(seed, "settings.edit", (ctx) => idempotent(ctx, () => {
         listOf(ctx.request, 4);
         const r = getOr404(ctx.sb.referenceItems, segment(ctx.request, 2));
         requireIfMatch(ctx.request, r.version);
-        return HttpResponse.json(proposeStatus(ctx.sb, "REFERENCE_ITEM", ctx.sb.referenceItems, r.id, verb === "activate" ? "ACTIVE" : "INACTIVE", label(ctx, r.data), ctx.actor), { status: 202 });
+        return HttpResponse.json(proposeStatus(ctx.sb, "REFERENCE_ITEM", ctx.sb.referenceItems, r.id, verb === "activate" ? "ACTIVE" : "INACTIVE", label(r.data), ctx.actor), { status: 202 });
       }))),
     ),
   ];
@@ -243,7 +243,7 @@ function checkHoliday(body: HolidayInput) {
 
 function holidayHandlers(seed: Seed) {
   const base = `${API}/holidays`;
-  const label = (ctx: Ctx, d: HolidayInput) => (ctx.lang === "am" ? d.nameAm : d.nameEn);
+  const label = (d: HolidayInput) => ({ en: d.nameEn, am: d.nameAm });
   return [
     http.get(base, route(seed, "settings.view", (ctx) => {
       const url = new URL(ctx.request.url);
@@ -264,7 +264,7 @@ function holidayHandlers(seed: Seed) {
       if ([...ctx.sb.holidays.values()].some((h) => occurrences(h.data, body.date, body.date).length > 0))
         throw new MockProblem(409, "HOL_DATE_TAKEN", "There is already a holiday on this date");
       const data: HolidayInput = { date: body.date, nameEn: body.nameEn.trim(), nameAm: body.nameAm.trim(), recurrence: body.recurrence };
-      return HttpResponse.json(proposeCreate(ctx.sb, "HOLIDAY", ctx.sb.holidays, data, label(ctx, data), ctx.actor), { status: 202 });
+      return HttpResponse.json(proposeCreate(ctx.sb, "HOLIDAY", ctx.sb.holidays, data, label(data), ctx.actor), { status: 202 });
     }))),
     http.put(`${base}/:id`, route(seed, "settings.edit", async (ctx) => {
       const r = getOr404(ctx.sb.holidays, segment(ctx.request, 1));
@@ -272,12 +272,12 @@ function holidayHandlers(seed: Seed) {
       const body = await readJson<HolidayInput>(ctx.request);
       checkHoliday(body);
       const data: HolidayInput = { date: body.date, nameEn: body.nameEn.trim(), nameAm: body.nameAm.trim(), recurrence: body.recurrence };
-      return HttpResponse.json(proposeUpdate(ctx.sb, "HOLIDAY", ctx.sb.holidays, r.id, data, label(ctx, data), ctx.actor), { status: 202 });
+      return HttpResponse.json(proposeUpdate(ctx.sb, "HOLIDAY", ctx.sb.holidays, r.id, data, label(data), ctx.actor), { status: 202 });
     })),
     http.delete(`${base}/:id`, route(seed, "settings.edit", (ctx) => {
       const r = getOr404(ctx.sb.holidays, segment(ctx.request, 1));
       requireIfMatch(ctx.request, r.version);
-      return HttpResponse.json(proposeDelete(ctx.sb, "HOLIDAY", ctx.sb.holidays, r.id, label(ctx, r.data), ctx.actor), { status: 202 });
+      return HttpResponse.json(proposeDelete(ctx.sb, "HOLIDAY", ctx.sb.holidays, r.id, label(r.data), ctx.actor), { status: 202 });
     })),
   ];
 }

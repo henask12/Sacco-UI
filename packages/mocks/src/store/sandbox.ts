@@ -3,6 +3,7 @@ import { seededRandom, uuidFrom, type Seed } from "../seed";
 import { diffFields, submitChange, type Actor } from "./change-requests";
 import {
   MockProblem,
+  type Bilingual,
   type BranchInput,
   type ChangeEntityType,
   type HolidayInput,
@@ -191,10 +192,10 @@ function createSandbox(seed: Seed): Sandbox {
 
   // Three requests waiting for the manager, made by the tenant admin (plan Task 4).
   const admin: Actor = { person: { id: seed.staffFor("TENANT_ADMIN").id, name: seed.staffFor("TENANT_ADMIN").fullName }, permissions: [], ip: "10.20.4.31" };
-  proposeCreate(sb, "BRANCH", sb.branches, { code: "GERJI", nameEn: "Gerji", nameAm: "ገርጂ", regionId: addis.id, zoneId: bole.id, woredaId: woreda05.id, kebele: null, phone: null, managerId: manager.id }, "Gerji", admin, "2026-12-21T07:42:00Z");
+  proposeCreate(sb, "BRANCH", sb.branches, { code: "GERJI", nameEn: "Gerji", nameAm: "ገርጂ", regionId: addis.id, zoneId: bole.id, woredaId: woreda05.id, kebele: null, phone: null, managerId: manager.id }, { en: "Gerji", am: "ገርጂ" }, admin, "2026-12-21T07:42:00Z");
   const letter = [...sb.referenceItems.values()].find((r) => r.data.code === "EMPLOYER_LETTER")!;
-  proposeUpdate(sb, "REFERENCE_ITEM", sb.referenceItems, letter.id, { ...letter.data, isMandatory: true }, "Employer letter", admin, "2026-12-21T08:05:00Z");
-  proposeCreate(sb, "HOLIDAY", sb.holidays, { date: "2027-05-17", nameEn: "Eid al-Adha (sample date)", nameAm: "ዒድ አል አድሐ", recurrence: "NONE" }, "Eid al-Adha (sample date)", admin, "2026-12-22T06:30:00Z");
+  proposeUpdate(sb, "REFERENCE_ITEM", sb.referenceItems, letter.id, { ...letter.data, isMandatory: true }, { en: "Employer letter", am: "የአሠሪ ደብዳቤ" }, admin, "2026-12-21T08:05:00Z");
+  proposeCreate(sb, "HOLIDAY", sb.holidays, { date: "2027-05-17", nameEn: "Eid al-Adha (sample date)", nameAm: "ዒድ አል አድሐ", recurrence: "NONE" }, { en: "Eid al-Adha (sample date)", am: "ዒድ አል አድሐ" }, admin, "2026-12-22T06:30:00Z");
   return sb;
 }
 
@@ -213,7 +214,7 @@ function assertNoPending(record: Stored<unknown>) {
   if (record.pendingChangeId) throw new MockProblem(409, "MD_CHANGE_PENDING", "A change is already waiting for approval");
 }
 
-export function proposeCreate<T>(sb: Sandbox, entityType: ChangeEntityType, collection: Collection<T>, data: T, label: string, actor: Actor, at?: string) {
+export function proposeCreate<T>(sb: Sandbox, entityType: ChangeEntityType, collection: Collection<T>, data: T, label: Bilingual, actor: Actor, at?: string) {
   const id = sb.newId();
   collection.set(id, stored(id, data, "PENDING_APPROVAL"));
   const ref = submitChange(sb, {
@@ -229,7 +230,7 @@ export function proposeCreate<T>(sb: Sandbox, entityType: ChangeEntityType, coll
   return ref;
 }
 
-export function proposeUpdate<T>(sb: Sandbox, entityType: ChangeEntityType, collection: Collection<T>, id: string, next: T, label: string, actor: Actor, at?: string) {
+export function proposeUpdate<T>(sb: Sandbox, entityType: ChangeEntityType, collection: Collection<T>, id: string, next: T, label: Bilingual, actor: Actor, at?: string) {
   const record = getOr404(collection, id);
   assertNoPending(record);
   const changes = diffFields(entityType, asRecord(record.data), asRecord(next), (f, v) => sb.labelOf(f, v));
@@ -242,7 +243,7 @@ export function proposeUpdate<T>(sb: Sandbox, entityType: ChangeEntityType, coll
   return ref;
 }
 
-export function proposeStatus<T>(sb: Sandbox, entityType: ChangeEntityType, collection: Collection<T>, id: string, to: "ACTIVE" | "INACTIVE", label: string, actor: Actor) {
+export function proposeStatus<T>(sb: Sandbox, entityType: ChangeEntityType, collection: Collection<T>, id: string, to: "ACTIVE" | "INACTIVE", label: Bilingual, actor: Actor) {
   const record = getOr404(collection, id);
   assertNoPending(record);
   const ref = submitChange(sb, {
@@ -255,7 +256,7 @@ export function proposeStatus<T>(sb: Sandbox, entityType: ChangeEntityType, coll
   return ref;
 }
 
-export function proposeDelete<T>(sb: Sandbox, entityType: ChangeEntityType, collection: Collection<T>, id: string, label: string, actor: Actor) {
+export function proposeDelete<T>(sb: Sandbox, entityType: ChangeEntityType, collection: Collection<T>, id: string, label: Bilingual, actor: Actor) {
   const record = getOr404(collection, id);
   assertNoPending(record);
   const ref = submitChange(sb, {

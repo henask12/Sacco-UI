@@ -270,6 +270,9 @@ How to review: correct the Amharic column where needed, and add a note in Contex
 | approvals.openRecord | Open the record | መዝገቡን ክፈት | Link on request page | draft |
 | approvals.empty | Nothing is waiting for you. | እርስዎን የሚጠብቅ ነገር የለም። | Empty inbox | draft |
 | approvals.emptyMine | You have not submitted any changes. | ምንም ለውጥ አላቀረቡም። | Empty tab | draft |
+| approvals.emptyAll | No change requests match. | የሚዛመድ የለውጥ ጥያቄ የለም። | Empty list with filters | draft |
+| approvals.description | Changes to settings wait here until a second person decides them. | የቅንብር ለውጦች ሁለተኛ ሰው እስኪወስንባቸው ድረስ እዚህ ይቆያሉ። | Inbox page description | draft |
+| approvals.count | {count, plural, one {# request} other {# requests}} | {count, plural, one {# ጥያቄ} other {# ጥያቄዎች}} | Inbox table footer | draft |
 | approvals.decided | The decision is saved. | ውሳኔው ተቀምጧል። | After a decision | draft |
 | change.action.CREATE | New | አዲስ | Change kind | draft |
 | change.action.UPDATE | Change | ማሻሻያ | Change kind | draft |
@@ -309,6 +312,13 @@ How to review: correct the Amharic column where needed, and add a note in Contex
 | common.retry | Try again | እንደገና ይሞክሩ | After a failed load | draft |
 | common.loadFailed | This could not be loaded. | ይህ ሊጫን አልቻለም። | Load error | draft |
 | common.errorCode | Error code | የስህተት ኮድ | Before an API error code | draft |
+| common.previous | Previous | ያለፈው | Table pager | draft |
+| common.next | Next | ቀጣይ | Table pager | draft |
+| common.breadcrumb | Breadcrumb | የገጽ መንገድ | Screen-reader name of the breadcrumb trail | draft |
+| common.pageOf | Page {page} of {pages} | ገጽ {page} ከ{pages} | Table pager | draft |
+| common.noPermissionTitle | You can't open this page | ይህን ገጽ መክፈት አይችሉም | No-permission state | draft |
+| common.noPermission | Your role does not include this. Ask your administrator if you need it. | ሚናዎ ይህን አያካትትም። ካስፈለገዎ አስተዳዳሪዎን ይጠይቁ። | No-permission state | draft |
+| common.notFound | This record does not exist or was removed. | ይህ መዝገብ የለም ወይም ተወግዷል። | Missing record | draft |
 | settings.title | Settings | ቅንብሮች | Page title | draft |
 | settings.organisation | Organisation | ድርጅት | Settings section | draft |
 | settings.organisationDesc | Calendar, rounding, working days, taxes and reserves. | ቀን መቁጠሪያ፣ ማጠጋጋት፣ የሥራ ቀናት፣ ታክስ እና መጠባበቂያ። | Settings index | draft |

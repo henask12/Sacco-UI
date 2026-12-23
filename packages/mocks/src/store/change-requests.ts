@@ -7,6 +7,7 @@ import {
   type FieldType,
   type PersonRef,
   type StoredChangeRequest,
+  type Bilingual,
 } from "./types";
 
 export interface Actor {
@@ -57,7 +58,7 @@ export function submitChange(
   input: {
     entityType: ChangeEntityType;
     entityId: string;
-    entityLabel: string;
+    entityLabel: Bilingual;
     action: ChangeAction;
     actor: Actor;
     changes: FieldChange[];
