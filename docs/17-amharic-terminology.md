@@ -390,6 +390,8 @@ How to review: correct the Amharic column where needed, and add a note in Contex
 | branches.codeLocked | This code is in use and can't change. | ይህ ኮድ በጥቅም ላይ ስለሆነ መለወጥ አይቻልም። | Form hint | draft |
 | branches.search | Search branches | ቅርንጫፎችን ፈልግ | Search box | draft |
 | branches.empty | No branches match. | የሚዛመድ ቅርንጫፍ የለም። | Empty list | draft |
+| branches.count | {count, plural, one {# branch} other {# branches}} | {count, plural, one {# ቅርንጫፍ} other {# ቅርንጫፎች}} | Branch table footer | draft |
+| branches.name | Name | ስም | Branch table column: the name in the page language | draft |
 | branches.details | Details | ዝርዝሮች | Record section | draft |
 | branches.choose | Choose… | ይምረጡ… | Empty select | draft |
 | changeFields.BRANCH.code | Code | ኮድ | Branch field | draft |

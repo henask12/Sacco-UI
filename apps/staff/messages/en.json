@@ -361,7 +361,9 @@
     "search": "Search branches",
     "empty": "No branches match.",
     "details": "Details",
-    "choose": "Choose…"
+    "choose": "Choose…",
+    "count": "{count, plural, one {# branch} other {# branches}}",
+    "name": "Name"
   },
   "references": {
     "list": {

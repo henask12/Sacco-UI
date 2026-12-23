@@ -361,7 +361,9 @@
     "search": "ቅርንጫፎችን ፈልግ",
     "empty": "የሚዛመድ ቅርንጫፍ የለም።",
     "details": "ዝርዝሮች",
-    "choose": "ይምረጡ…"
+    "choose": "ይምረጡ…",
+    "count": "{count, plural, one {# ቅርንጫፍ} other {# ቅርንጫፎች}}",
+    "name": "ስም"
   },
   "references": {
     "list": {

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { signInAs, switchRole } from "./helpers";
+import { apiCall, signInAs, switchRole } from "./helpers";
 
 const serious = (v: { impact?: string | null }) => v.impact === "serious" || v.impact === "critical";
 
@@ -116,6 +116,152 @@ test.describe("organisation settings", () => {
       expect((await new AxeBuilder({ page }).analyze()).violations.filter(serious)).toEqual([]);
       await page.setViewportSize({ width: 390, height: 844 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth <= 0)).toBe(true);
+    }
+  });
+});
+
+test.describe("branches", () => {
+  async function openBranch(page: Page, name: string) {
+    await page.goto("/en/settings/branches");
+    await page.getByRole("link", { name, exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  }
+
+  test("a tenant admin adds a branch; it shows Pending approval until the manager approves", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await page.goto("/en/settings/branches");
+    await page.getByRole("link", { name: "New branch" }).click();
+    await page.getByRole("textbox", { name: "Code" }).fill("KAZANCHIS");
+    await page.getByRole("textbox", { name: "Name (English)" }).fill("Kazanchis");
+    await page.getByRole("textbox", { name: "Name (Amharic)" }).fill("ካዛንቺስ");
+    await choose(page, "Region", "Addis Ababa");
+    await choose(page, "Zone or sub-city", "Arada");
+    await page.getByRole("button", { name: "Submit for approval" }).click();
+    await expect(page.getByText("Sent for approval. Nothing changes until another user approves it.")).toBeVisible();
+    await page.goto("/en/settings/branches");
+    const row = page.getByRole("row").filter({ hasText: "KAZANCHIS" });
+    await expect(row.getByText("Pending approval")).toBeVisible();
+    await switchRole(context, baseURL!, "MANAGER");
+    await page.goto("/en/approvals");
+    await page.getByRole("link", { name: "Kazanchis" }).click();
+    await page.getByRole("button", { name: "Approve" }).click();
+    await page.getByRole("dialog", { name: "Approve this change?" }).getByRole("button", { name: "Approve" }).click();
+    await expect(page.getByTestId("request-status")).toHaveText("Approved");
+    await page.goto("/en/settings/branches");
+    await expect(page.getByRole("row").filter({ hasText: "KAZANCHIS" }).getByText("Active", { exact: true })).toBeVisible();
+  });
+
+  test("approving the seeded Gerji request makes the branch Active", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "MANAGER");
+    await page.goto("/en/approvals");
+    await page.getByRole("link", { name: "Gerji" }).click();
+    await page.getByRole("button", { name: "Approve" }).click();
+    await page.getByRole("dialog", { name: "Approve this change?" }).getByRole("button", { name: "Approve" }).click();
+    await expect(page.getByTestId("request-status")).toHaveText("Approved");
+    await page.goto("/en/settings/branches");
+    await expect(page.getByRole("row").filter({ hasText: "GERJI" }).getByText("Active", { exact: true })).toBeVisible();
+  });
+
+  test("a branch whose code is in use cannot change its code", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await openBranch(page, "Bole");
+    await expect(page.getByText("This code is in use and can't change.")).toBeVisible();
+    await page.getByRole("link", { name: "Edit" }).click();
+    await expect(page.getByRole("textbox", { name: "Code" })).toBeDisabled();
+    await expect(page.getByText("This code is in use and can't change.")).toBeVisible();
+  });
+
+  test("editing a branch someone else just changed asks to reload and keeps the typed values", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await openBranch(page, "Bole");
+    await page.getByRole("link", { name: "Edit" }).click();
+    await page.waitForURL(/\/edit$/);
+    await expect(page.getByRole("textbox", { name: "Name (English)" })).toHaveValue("Bole");
+    const id = page.url().split("/").at(-2)!;
+    await page.getByRole("textbox", { name: "Name (English)" }).fill("Bole Main");
+    // Meanwhile another change to the same branch is submitted and approved.
+    const read = await apiCall(page, "GET", `/api/v1/branches/${id}`);
+    const b = read.body;
+    const other = await apiCall(page, "PUT", `/api/v1/branches/${id}`, {
+      headers: { "If-Match": read.headers.etag! },
+      body: { code: b.code, nameEn: b.nameEn, nameAm: b.nameAm, regionId: b.regionId, zoneId: b.zoneId, woredaId: b.woredaId, kebele: b.kebele, phone: "0116612241", managerId: b.managerId },
+    });
+    expect(other.status).toBe(202);
+    await switchRole(context, baseURL!, "MANAGER");
+    const request = await apiCall(page, "GET", `/api/v1/approvals/${other.body.changeRequestId}`);
+    expect((await apiCall(page, "POST", `/api/v1/approvals/${other.body.changeRequestId}/approve`, { headers: { "If-Match": request.headers.etag!, "Idempotency-Key": crypto.randomUUID() }, body: {} })).status).toBe(200);
+    await switchRole(context, baseURL!, "TENANT_ADMIN");
+    await page.getByRole("button", { name: "Submit for approval" }).click();
+    await expect(page.getByText(/Someone else changed this record/)).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Name (English)" })).toHaveValue("Bole Main");
+    await page.getByRole("button", { name: "Reload" }).click();
+    await expect(page.getByRole("textbox", { name: "Name (English)" })).toHaveValue("Bole Main");
+    await expect(page.getByRole("textbox", { name: "Phone" })).toHaveValue("0116612241");
+    await page.getByRole("button", { name: "Submit for approval" }).click();
+    await expect(page.getByText("Sent for approval. Nothing changes until another user approves it.")).toBeVisible();
+  });
+
+  test("a branch with a pending change cannot be edited again", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await openBranch(page, "Gerji");
+    await expect(page.getByText("Waiting for approval", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Edit" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Edit" })).toBeDisabled();
+    // Not approved yet, so there is nothing to activate or deactivate.
+    await expect(page.getByRole("button", { name: /^(Activate|Deactivate)$/ })).toHaveCount(0);
+    await expect(page.getByText("A change is waiting for approval. You can edit again after it is decided.").first()).toBeVisible();
+  });
+
+  test("deactivating a branch waits for approval", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await openBranch(page, "Merkato");
+    await page.getByRole("button", { name: "Deactivate" }).click();
+    await page.getByRole("alertdialog", { name: "Deactivate this branch?" }).getByRole("button", { name: "Deactivate" }).click();
+    await expect(page.getByText("Sent for approval. Nothing changes until another user approves it.")).toBeVisible();
+    await expect(page.getByText("Waiting for approval", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("record-status")).toHaveText("Active");
+    // With a change pending, Edit and Deactivate are locked.
+    await expect(page.getByRole("button", { name: "Deactivate" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Edit" })).toBeDisabled();
+  });
+
+  test("the branches list fits a 390px phone (table scrolls, actions visible)", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/am/settings/branches");
+    await expect(page.getByRole("table")).toBeVisible();
+    await expect(page.getByRole("link", { name: "አዲስ ቅርንጫፍ" })).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth <= 0)).toBe(true);
+  });
+
+  test("region choice limits the zone list", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await page.goto("/en/settings/branches/new");
+    await choose(page, "Region", "Oromia");
+    await page.getByRole("combobox", { name: "Zone or sub-city" }).click();
+    await expect(page.getByRole("option", { name: "East Shewa" })).toBeVisible();
+    await expect(page.getByRole("option", { name: "Bole" })).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await choose(page, "Region", "Addis Ababa");
+    await expect(page.getByRole("combobox", { name: "Zone or sub-city" })).toHaveText("Choose…");
+    await page.getByRole("combobox", { name: "Zone or sub-city" }).click();
+    await expect(page.getByRole("option", { name: "Bole" })).toBeVisible();
+    await expect(page.getByRole("option", { name: "East Shewa" })).toHaveCount(0);
+  });
+
+  test("branch pages have no serious accessibility violations in en and am", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    for (const locale of ["en", "am"]) {
+      for (const path of ["/settings/branches", "/settings/branches/new"]) {
+        await page.goto(`/${locale}${path}`);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await page.waitForLoadState("networkidle");
+        expect((await new AxeBuilder({ page }).analyze()).violations.filter(serious)).toEqual([]);
+      }
+      await page.goto(`/${locale}/settings/branches`);
+      await page.getByRole("table").getByRole("link").first().click();
+      await expect(page.getByTestId("record-status")).toBeVisible();
+      expect((await new AxeBuilder({ page }).analyze()).violations.filter(serious)).toEqual([]);
     }
   });
 });
