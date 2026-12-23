@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- these tests walk the untyped OpenAPI JSON document */
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 
