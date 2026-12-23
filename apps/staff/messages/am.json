@@ -383,7 +383,8 @@
     "editTitle": "ንጥል አስተካክል",
     "empty": "ይህ ዝርዝር እስካሁን ንጥል የለውም።",
     "confirmActivate": "ይህ ንጥል ይንቃ?",
-    "confirmDeactivate": "ይህ ንጥል ይቦዝን?"
+    "confirmDeactivate": "ይህ ንጥል ይቦዝን?",
+    "actions": "ተግባራት"
   },
   "holidays": {
     "add": "በዓል አክል",

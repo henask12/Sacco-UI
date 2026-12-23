@@ -96,7 +96,8 @@ export function DataTable<T extends RowData>({
 
   return (
     <div data-slot="data-table" className="flex w-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card">
-      <div className="w-full min-w-0 overflow-x-auto">
+      {/* relative: screen-reader-only text in cells (position: absolute) stays inside the scroll box instead of widening the page. */}
+      <div data-slot="data-table-scroll" className="relative w-full min-w-0 overflow-x-auto">
         <table aria-busy={loading} className="w-full border-collapse text-sm">
           {caption ? <caption className="sr-only">{caption}</caption> : null}
           <thead>

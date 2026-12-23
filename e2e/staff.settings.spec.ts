@@ -217,6 +217,7 @@ test.describe("branches", () => {
     await openBranch(page, "Merkato");
     await page.getByRole("button", { name: "Deactivate" }).click();
     await page.getByRole("alertdialog", { name: "Deactivate this branch?" }).getByRole("button", { name: "Deactivate" }).click();
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
     await expect(page.getByText("Sent for approval. Nothing changes until another user approves it.")).toBeVisible();
     await expect(page.getByText("Waiting for approval", { exact: true })).toBeVisible();
     await expect(page.getByTestId("record-status")).toHaveText("Active");
@@ -263,5 +264,100 @@ test.describe("branches", () => {
       await expect(page.getByTestId("record-status")).toBeVisible();
       expect((await new AxeBuilder({ page }).analyze()).violations.filter(serious)).toEqual([]);
     }
+  });
+});
+
+test.describe("reference lists", () => {
+  const LISTS = ["Member categories", "KYC document types", "Relationship types", "Occupations", "Loan purposes", "Collateral types", "Exit reasons", "Rejection reasons", "Reversal reasons", "Hold reasons"];
+  const picker = (page: Page) => page.getByRole("navigation", { name: "Reference lists" });
+
+  test("each reference list opens from the picker", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await page.goto("/en/settings/reference-lists");
+    await expect(page).toHaveURL(/\/settings\/reference-lists\/member-category$/);
+    for (const name of LISTS) {
+      await picker(page).getByRole("link", { name }).click();
+      await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+      await expect(picker(page).getByRole("link", { name })).toHaveAttribute("aria-current", "page");
+    }
+  });
+
+  test("adding a loan purpose sends it for approval", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await page.goto("/en/settings/reference-lists/loan-purpose");
+    await page.getByRole("button", { name: "Add item" }).click();
+    const dialog = page.getByRole("dialog", { name: "New item" });
+    await dialog.getByRole("textbox", { name: "Code" }).fill("SOLAR");
+    await dialog.getByRole("textbox", { name: "Name (English)" }).fill("Solar panels");
+    await dialog.getByRole("textbox", { name: "Name (Amharic)" }).fill("የፀሐይ ኃይል");
+    await dialog.getByRole("spinbutton", { name: "Order" }).fill("9");
+    await dialog.getByRole("button", { name: "Submit for approval" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByText("Sent for approval. Nothing changes until another user approves it.")).toBeVisible();
+    await expect(page.getByRole("row").filter({ hasText: "SOLAR" }).getByText("Pending approval")).toBeVisible();
+  });
+
+  test("KYC document types show Mandatory and Has expiry; other lists don't", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await page.goto("/en/settings/reference-lists/kyc-document-type");
+    await expect(page.getByRole("columnheader", { name: "Mandatory" })).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: "Has an expiry date" })).toBeVisible();
+    await page.getByRole("button", { name: "Add item" }).click();
+    await expect(page.getByRole("dialog").getByRole("checkbox", { name: "Mandatory" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.goto("/en/settings/reference-lists/occupation");
+    await expect(page.getByRole("heading", { level: 2, name: "Occupations" })).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: "Mandatory" })).toHaveCount(0);
+    await expect(page.getByRole("columnheader", { name: "Has an expiry date" })).toHaveCount(0);
+    await page.goto("/en/settings/reference-lists/collateral-type");
+    await expect(page.getByRole("columnheader", { name: "Default haircut" })).toBeVisible();
+  });
+
+  test("deactivating an occupation needs approval and shows Pending on the row", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await page.goto("/en/settings/reference-lists/occupation");
+    const row = page.getByRole("row").filter({ hasText: "MERCHANT" });
+    await row.getByRole("button", { name: /^Deactivate/ }).click();
+    await page.getByRole("alertdialog", { name: "Deactivate this item?" }).getByRole("button", { name: "Deactivate" }).click();
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    await expect(page.getByText("Sent for approval. Nothing changes until another user approves it.")).toBeVisible();
+    await expect(row.getByText("Pending", { exact: true })).toBeVisible();
+    await expect(row.getByText("Active", { exact: true })).toBeVisible();
+    await expect(row.getByRole("button", { name: /^Edit/ })).toBeDisabled();
+  });
+
+  test("editing an item keeps its code when the code is in use", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await page.goto("/en/settings/reference-lists/kyc-document-type");
+    await page.getByRole("row").filter({ hasText: "PASSPORT" }).getByRole("button", { name: /^Edit/ }).click();
+    const dialog = page.getByRole("dialog", { name: "Edit item" });
+    await expect(dialog.getByRole("textbox", { name: "Name (English)" })).toHaveValue("Passport");
+    await dialog.getByRole("textbox", { name: "Name (English)" }).fill("Passport (any country)");
+    await dialog.getByRole("button", { name: "Submit for approval" }).click();
+    await expect(page.getByText("Sent for approval. Nothing changes until another user approves it.")).toBeVisible();
+    await expect(page.getByRole("row").filter({ hasText: "PASSPORT" }).getByText("Pending", { exact: true })).toBeVisible();
+  });
+
+  test("an unknown list shows the not-found page", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    await page.goto("/en/settings/reference-lists/not-a-list");
+    await expect(page.getByText("Page not found")).toBeVisible();
+  });
+
+  test("reference lists fit a phone with a list select and pass axe in en and am", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, "TENANT_ADMIN");
+    for (const locale of ["en", "am"]) {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(`/${locale}/settings/reference-lists/kyc-document-type`);
+      await expect(page.getByRole("table")).toBeVisible();
+      expect((await new AxeBuilder({ page }).analyze()).violations.filter(serious)).toEqual([]);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect(page.getByTestId("reference-list-select")).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth <= 0)).toBe(true);
+    }
+    await page.goto("/en/settings/reference-lists/kyc-document-type");
+    await page.getByTestId("reference-list-select").click();
+    await page.getByRole("option", { name: "Hold reasons" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "Hold reasons" })).toBeVisible();
   });
 });

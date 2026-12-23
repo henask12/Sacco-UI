@@ -418,6 +418,7 @@ How to review: correct the Amharic column where needed, and add a note in Contex
 | references.addTitle | New item | አዲስ ንጥል | Dialog title | draft |
 | references.editTitle | Edit item | ንጥል አስተካክል | Dialog title | draft |
 | references.empty | This list has no items yet. | ይህ ዝርዝር እስካሁን ንጥል የለውም። | Empty list | draft |
+| references.actions | Actions | ተግባራት | Reference list table column with Edit and Activate/Deactivate | draft |
 | references.confirmActivate | Activate this item? | ይህ ንጥል ይንቃ? | Dialog | draft |
 | references.confirmDeactivate | Deactivate this item? | ይህ ንጥል ይቦዝን? | Dialog | draft |
 | changeFields.REFERENCE_ITEM.code | Code | ኮድ | Item field | draft |

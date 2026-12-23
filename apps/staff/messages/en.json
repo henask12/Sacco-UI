@@ -383,7 +383,8 @@
     "editTitle": "Edit item",
     "empty": "This list has no items yet.",
     "confirmActivate": "Activate this item?",
-    "confirmDeactivate": "Deactivate this item?"
+    "confirmDeactivate": "Deactivate this item?",
+    "actions": "Actions"
   },
   "holidays": {
     "add": "Add holiday",

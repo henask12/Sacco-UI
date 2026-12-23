@@ -104,3 +104,22 @@ describe("DataTable", () => {
     });
   });
 });
+
+describe("DataTable scroll box", () => {
+  it("is a positioning context, so absolutely positioned cell text (sr-only) cannot widen the page", () => {
+    render(
+      <DataTable
+        columns={[{ id: "a", header: "A", cell: (r: { id: string }) => <span className="sr-only">{r.id}</span> }]}
+        rows={[{ id: "1" }]}
+        getRowId={(r) => r.id}
+        state={{ pageSize: 25, filters: {} }}
+        onStateChange={() => undefined}
+        empty="Empty"
+      />,
+    );
+    const box = document.querySelector('[data-slot="data-table-scroll"]');
+    expect(box).not.toBeNull();
+    expect(box!.className).toMatch(/\brelative\b/);
+    expect(box!.className).toMatch(/\boverflow-x-auto\b/);
+  });
+});
