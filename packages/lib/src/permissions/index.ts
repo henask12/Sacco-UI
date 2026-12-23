@@ -26,6 +26,8 @@ export const PERMISSIONS = [
   "iam.users.approve",
   "approvals.view",
   "settings.view",
+  "settings.edit",
+  "audit.view",
 ] as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[number];
@@ -36,6 +38,8 @@ export const SOD_PAIRS: readonly (readonly [PermissionCode, PermissionCode])[] =
   ["masterdata.edit", "masterdata.approve"],
   ["iam.users.create", "iam.users.approve"],
   ["loans.apply", "loans.approve"],
+  // Organisation settings are made by the tenant admin and approved as master data (docs/02 §11).
+  ["settings.edit", "masterdata.approve"],
 ];
 
 /** Default tenant staff roles (docs/01 §2). Tenants can add their own roles later. */

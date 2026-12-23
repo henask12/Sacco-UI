@@ -96,6 +96,11 @@
       "APPROVED": "Approved",
       "REJECTED": "Rejected",
       "RETURNED": "Returned for changes"
+    },
+    "record": {
+      "PENDING_APPROVAL": "Pending approval",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive"
     }
   },
   "role": {
@@ -115,7 +120,15 @@
     "description": "Choose a role to try the staff app with sample data. This page exists only in sample-data mode."
   },
   "common": {
-    "language": "Language"
+    "language": "Language",
+    "cancel": "Cancel",
+    "yes": "Yes",
+    "no": "No",
+    "all": "All",
+    "search": "Search",
+    "edit": "Edit",
+    "retry": "Try again",
+    "loadFailed": "This could not be loaded."
   },
   "errors": {
     "title": "Something went wrong",
@@ -127,5 +140,267 @@
     "goHome": "Go to home",
     "noAccessTitle": "You can't use the staff app",
     "noAccess": "Your account is not a staff account of an active SACCO. If you think this is wrong, contact your system administrator."
+  },
+  "approvals": {
+    "title": "Approvals",
+    "tabs": {
+      "toDecide": "To decide",
+      "mine": "Submitted by me",
+      "all": "All"
+    },
+    "changeRequest": "Change request",
+    "columns": {
+      "entity": "Record",
+      "action": "Change",
+      "submittedBy": "Submitted by",
+      "submittedAt": "Submitted",
+      "status": "Status"
+    },
+    "filters": {
+      "entityType": "Record type",
+      "status": "Status"
+    },
+    "field": "Field",
+    "current": "Current value",
+    "proposed": "Proposed value",
+    "approve": "Approve",
+    "return": "Return for correction",
+    "reject": "Reject",
+    "comment": "Comment (optional)",
+    "reason": "Reason",
+    "confirmApprove": "Approve this change?",
+    "confirmReturn": "Return this change for correction?",
+    "confirmReject": "Reject this change?",
+    "ownChange": "You submitted this change. Another user with approval rights must decide it.",
+    "alreadyDecided": "Someone else has already decided this request.",
+    "decidedBy": "Decided by",
+    "decidedAt": "Decided",
+    "decisionComment": "Reason given",
+    "makerComment": "Note from the submitter",
+    "openRecord": "Open the record",
+    "empty": "Nothing is waiting for you.",
+    "emptyMine": "You have not submitted any changes.",
+    "decided": "The decision is saved."
+  },
+  "change": {
+    "action": {
+      "CREATE": "New",
+      "UPDATE": "Change",
+      "ACTIVATE": "Activate",
+      "DEACTIVATE": "Deactivate",
+      "DELETE": "Remove"
+    },
+    "entity": {
+      "TENANT_SETTINGS": "Organisation settings",
+      "BRANCH": "Branch",
+      "REFERENCE_ITEM": "Reference list item",
+      "HOLIDAY": "Holiday"
+    },
+    "pendingTitle": "Waiting for approval",
+    "pendingText": "Submitted by {name} on {date}.",
+    "viewRequest": "View request",
+    "submit": "Submit for approval",
+    "sent": "Sent for approval. Nothing changes until another user approves it.",
+    "stale": "Someone else changed this record. Reload to see the latest version; your edits stay until you leave the page.",
+    "reload": "Reload",
+    "locked": "A change is waiting for approval. You can edit again after it is decided.",
+    "none": "None",
+    "history": "History",
+    "loadMore": "Load more",
+    "fromIp": "from {ip}",
+    "noHistory": "No changes recorded yet.",
+    "audit": {
+      "SUBMIT": "Submitted",
+      "APPROVE": "Approved",
+      "REJECT": "Rejected",
+      "RETURN": "Returned"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "organisation": "Organisation",
+    "organisationDesc": "Calendar, rounding, working days, taxes and reserves.",
+    "branches": "Branches",
+    "branchesDesc": "Branch offices and their managers.",
+    "referenceLists": "Reference lists",
+    "referenceListsDesc": "Member categories, document types, loan purposes and other lists.",
+    "holidays": "Holidays",
+    "holidaysDesc": "Public holidays and non-working days.",
+    "profile": "SACCO details",
+    "profileNote": "The platform administrator updates these details.",
+    "sectionCalendar": "Calendar and dates",
+    "sectionMoney": "Money and interest",
+    "sectionTaxes": "Taxes and reserves",
+    "sectionLanguage": "Language",
+    "notApplied": "Leave empty if not applied",
+    "workingDaysRequired": "Choose at least one working day.",
+    "fiscalMonth": "Month",
+    "fiscalDay": "Day",
+    "profileFields": {
+      "legalName": "Legal name",
+      "registrationNumber": "Registration number",
+      "registeringAuthority": "Registering authority",
+      "region": "Region",
+      "address": "Address",
+      "contactPhone": "Phone",
+      "contactEmail": "Email",
+      "status": "Status"
+    }
+  },
+  "codes": {
+    "registeringAuthority": {
+      "FEDERAL": "Federal",
+      "REGIONAL": "Regional"
+    },
+    "displayCalendar": {
+      "ETHIOPIAN": "Ethiopian",
+      "GREGORIAN": "Gregorian"
+    },
+    "scheduleCalendar": {
+      "ETHIOPIAN": "Ethiopian",
+      "GREGORIAN": "Gregorian"
+    },
+    "pagumeRule": {
+      "SKIP_PAGUME": "Pagume never holds a due date"
+    },
+    "roundingMode": {
+      "HALF_UP": "Half up (0.005 rounds up)",
+      "HALF_EVEN": "Half to even"
+    },
+    "dayCountBasis": {
+      "ACTUAL_365": "Actual/365",
+      "ACTUAL_360": "Actual/360",
+      "THIRTY_360": "30/360"
+    },
+    "holidayShiftRule": {
+      "NEXT_WORKING_DAY": "Move to the next working day",
+      "PREVIOUS_WORKING_DAY": "Move to the previous working day",
+      "NO_SHIFT": "Keep the date"
+    },
+    "accountingBasis": {
+      "ACCRUAL": "Accrual",
+      "CASH": "Cash"
+    },
+    "defaultLanguage": {
+      "am": "Amharic",
+      "en": "English"
+    },
+    "recurrence": {
+      "NONE": "Does not repeat",
+      "YEARLY_ETHIOPIAN": "Every year on the same Ethiopian date",
+      "YEARLY_GREGORIAN": "Every year on the same Gregorian date"
+    }
+  },
+  "changeFields": {
+    "TENANT_SETTINGS": {
+      "displayCalendar": "Display calendar",
+      "fiscalYearStart": "Fiscal year starts",
+      "scheduleCalendar": "Repayment schedule calendar",
+      "pagumeRule": "Pagume",
+      "roundingMode": "Rounding",
+      "dayCountBasis": "Day count basis",
+      "workingDays": "Working days",
+      "holidayShiftRule": "Due date on a holiday",
+      "accountingBasis": "Accounting basis",
+      "defaultLanguage": "Default language",
+      "withholdingTaxOnInterest": "Withholding tax on interest",
+      "withholdingTaxOnDividend": "Withholding tax on dividends",
+      "statutoryReserveRate": "Statutory reserve",
+      "loanableFundsCapRate": "Loanable funds limit",
+      "baseCurrency": "Currency",
+      "currencyDecimals": "Decimal places"
+    },
+    "BRANCH": {
+      "code": "Code",
+      "nameEn": "Name (English)",
+      "nameAm": "Name (Amharic)",
+      "regionId": "Region",
+      "zoneId": "Zone or sub-city",
+      "woredaId": "Woreda",
+      "kebele": "Kebele",
+      "phone": "Phone",
+      "managerId": "Manager",
+      "status": "Status"
+    },
+    "REFERENCE_ITEM": {
+      "code": "Code",
+      "nameEn": "Name (English)",
+      "nameAm": "Name (Amharic)",
+      "sortOrder": "Order",
+      "isMandatory": "Mandatory",
+      "hasExpiry": "Has an expiry date",
+      "defaultHaircutRate": "Default haircut",
+      "status": "Status"
+    },
+    "HOLIDAY": {
+      "date": "Date",
+      "nameEn": "Name (English)",
+      "nameAm": "Name (Amharic)",
+      "recurrence": "Repeats"
+    }
+  },
+  "branches": {
+    "new": "New branch",
+    "editTitle": "Edit branch",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "confirmActivate": "Activate this branch?",
+    "confirmDeactivate": "Deactivate this branch?",
+    "codeLocked": "This code is in use and can't change.",
+    "search": "Search branches",
+    "empty": "No branches match.",
+    "details": "Details",
+    "choose": "Choose…"
+  },
+  "references": {
+    "list": {
+      "MEMBER_CATEGORY": "Member categories",
+      "KYC_DOCUMENT_TYPE": "KYC document types",
+      "RELATIONSHIP_TYPE": "Relationship types",
+      "OCCUPATION": "Occupations",
+      "LOAN_PURPOSE": "Loan purposes",
+      "COLLATERAL_TYPE": "Collateral types",
+      "EXIT_REASON": "Exit reasons",
+      "REJECTION_REASON": "Rejection reasons",
+      "REVERSAL_REASON": "Reversal reasons",
+      "HOLD_REASON": "Hold reasons"
+    },
+    "add": "Add item",
+    "addTitle": "New item",
+    "editTitle": "Edit item",
+    "empty": "This list has no items yet.",
+    "confirmActivate": "Activate this item?",
+    "confirmDeactivate": "Deactivate this item?"
+  },
+  "holidays": {
+    "add": "Add holiday",
+    "addTitle": "New holiday",
+    "editTitle": "Edit holiday",
+    "remove": "Remove",
+    "confirmRemove": "Remove this holiday?",
+    "year": "Year",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "empty": "No holidays in this year.",
+    "ruleNote": "Due dates on a holiday or non-working day: {rule}. Working days: {days}.",
+    "changeRule": "Change in organisation settings"
+  },
+  "problems": {
+    "APR_SELF_APPROVAL": "You can't approve your own change.",
+    "APR_ALREADY_DECIDED": "Someone else has already decided this request.",
+    "APR_COMMENT_REQUIRED": "A reason is required.",
+    "MD_CHANGE_PENDING": "A change is already waiting for approval.",
+    "MD_CODE_LOCKED": "This code is in use and can't change.",
+    "BR_CODE_TAKEN": "Another branch already uses this code.",
+    "REF_CODE_TAKEN": "Another item in this list already uses this code.",
+    "REF_FIELD_NOT_ALLOWED": "This field doesn't apply to this list.",
+    "HOL_DATE_TAKEN": "There is already a holiday on this date.",
+    "HOL_RANGE_TOO_LONG": "Choose a period of one year or less.",
+    "PRECONDITION_REQUIRED": "Reload the page and try again.",
+    "VALIDATION_FAILED": "Check the highlighted fields.",
+    "required": "Required",
+    "invalidCode": "Use capital letters, digits and hyphens.",
+    "invalidPhone": "Enter 9 to 13 digits, optionally starting with +.",
+    "rateRange": "Enter a value from 0 to 100%."
   }
 }

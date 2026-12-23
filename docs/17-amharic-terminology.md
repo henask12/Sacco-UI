@@ -233,3 +233,219 @@ How to review: correct the Amharic column where needed, and add a note in Contex
 | calendar.previousMonth | Previous month | ያለፈው ወር | Date picker | draft |
 | calendar.nextMonth | Next month | የሚቀጥለው ወር | Date picker | draft |
 | home.modules | Your modules | ክፍሎችዎ | Home page | draft |
+
+## Module 1a — approvals and organisation settings (2026-12-23)
+
+| Key | English | Amharic | Context | Status |
+|---|---|---|---|---|
+| approvals.title | Approvals | ማጽደቂያዎች | Inbox page title | draft |
+| approvals.tabs.toDecide | To decide | የሚወሰኑ | Inbox tab: requests the user can decide | draft |
+| approvals.tabs.mine | Submitted by me | በእኔ የቀረቡ | Inbox tab | draft |
+| approvals.tabs.all | All | ሁሉም | Inbox tab | draft |
+| approvals.changeRequest | Change request | የለውጥ ጥያቄ | Page title | draft |
+| approvals.columns.entity | Record | መዝገብ | Inbox column | draft |
+| approvals.columns.action | Change | ለውጥ | Inbox column | draft |
+| approvals.columns.submittedBy | Submitted by | ያቀረበው | Inbox column, request facts | draft |
+| approvals.columns.submittedAt | Submitted | የቀረበበት ቀን | Inbox column, request facts | draft |
+| approvals.columns.status | Status | ሁኔታ | Inbox column | draft |
+| approvals.filters.entityType | Record type | የመዝገብ ዓይነት | Inbox filter | draft |
+| approvals.filters.status | Status | ሁኔታ | Inbox filter | draft |
+| approvals.field | Field | መስክ | Change table header | draft |
+| approvals.current | Current value | አሁን ያለው | Change table header | draft |
+| approvals.proposed | Proposed value | የቀረበው | Change table header | draft |
+| approvals.approve | Approve | አጽድቅ | Decision button | draft |
+| approvals.return | Return for correction | ለማስተካከያ መልስ | Decision button | draft |
+| approvals.reject | Reject | ውድቅ አድርግ | Decision button | draft |
+| approvals.comment | Comment (optional) | አስተያየት (አማራጭ) | Approve dialog | draft |
+| approvals.reason | Reason | ምክንያት | Return and reject dialogs | draft |
+| approvals.confirmApprove | Approve this change? | ይህ ለውጥ ይጽደቅ? | Dialog title | draft |
+| approvals.confirmReturn | Return this change for correction? | ይህ ለውጥ ለማስተካከያ ይመለስ? | Dialog title | draft |
+| approvals.confirmReject | Reject this change? | ይህ ለውጥ ውድቅ ይደረግ? | Dialog title | draft |
+| approvals.ownChange | You submitted this change. Another user with approval rights must decide it. | ይህን ለውጥ ያቀረቡት እርስዎ ነዎት። የማጽደቅ መብት ያለው ሌላ ተጠቃሚ መወሰን አለበት። | Notice on own pending request | draft |
+| approvals.alreadyDecided | Someone else has already decided this request. | ይህ ጥያቄ በሌላ ሰው ተወስኗል። | After a 409 | draft |
+| approvals.decidedBy | Decided by | የወሰነው | Request facts | draft |
+| approvals.decidedAt | Decided | የተወሰነበት ቀን | Request facts | draft |
+| approvals.decisionComment | Reason given | የተሰጠው ምክንያት | Request facts | draft |
+| approvals.makerComment | Note from the submitter | የአቅራቢው ማስታወሻ | Request facts | draft |
+| approvals.openRecord | Open the record | መዝገቡን ክፈት | Link on request page | draft |
+| approvals.empty | Nothing is waiting for you. | እርስዎን የሚጠብቅ ነገር የለም። | Empty inbox | draft |
+| approvals.emptyMine | You have not submitted any changes. | ምንም ለውጥ አላቀረቡም። | Empty tab | draft |
+| approvals.decided | The decision is saved. | ውሳኔው ተቀምጧል። | After a decision | draft |
+| change.action.CREATE | New | አዲስ | Change kind | draft |
+| change.action.UPDATE | Change | ማሻሻያ | Change kind | draft |
+| change.action.ACTIVATE | Activate | ማንቃት | Change kind | draft |
+| change.action.DEACTIVATE | Deactivate | ማቦዘን | Change kind | draft |
+| change.action.DELETE | Remove | ማስወገድ | Change kind | draft |
+| change.entity.TENANT_SETTINGS | Organisation settings | የድርጅት ቅንብሮች | Record type | draft |
+| change.entity.BRANCH | Branch | ቅርንጫፍ | Record type | draft |
+| change.entity.REFERENCE_ITEM | Reference list item | የማጣቀሻ ዝርዝር ንጥል | Record type | draft |
+| change.entity.HOLIDAY | Holiday | በዓል | Record type | draft |
+| change.pendingTitle | Waiting for approval | ማጽደቅ በመጠባበቅ ላይ | Pending banner | draft |
+| change.pendingText | Submitted by {name} on {date}. | በ{name} {date} ቀርቧል። | Pending banner | draft |
+| change.viewRequest | View request | ጥያቄውን ይመልከቱ | Pending banner link | draft |
+| change.submit | Submit for approval | ለማጽደቅ አቅርብ | Form button | draft |
+| change.sent | Sent for approval. Nothing changes until another user approves it. | ለማጽደቅ ተልኳል። ሌላ ተጠቃሚ እስኪያጸድቀው ድረስ ምንም አይለወጥም። | After submitting | draft |
+| change.stale | Someone else changed this record. Reload to see the latest version; your edits stay until you leave the page. | ይህን መዝገብ ሌላ ሰው ለውጦታል። የቅርብ ጊዜውን ለማየት እንደገና ይጫኑ፤ ገጹን እስኪለቁ ድረስ ያደረጉት ለውጥ ይቆያል። | After a 412 | draft |
+| change.reload | Reload | እንደገና ጫን | Button | draft |
+| change.locked | A change is waiting for approval. You can edit again after it is decided. | ለውጥ ማጽደቅ እየጠበቀ ነው። ከተወሰነ በኋላ እንደገና ማስተካከል ይችላሉ። | Why edit is disabled | draft |
+| change.none | None | የለም | Empty value in a change | draft |
+| change.history | History | ታሪክ | Button and sheet title | draft |
+| change.loadMore | Load more | ተጨማሪ ጫን | History sheet | draft |
+| change.fromIp | from {ip} | ከ{ip} | History entry | draft |
+| change.noHistory | No changes recorded yet. | እስካሁን የተመዘገበ ለውጥ የለም። | Empty history | draft |
+| change.audit.SUBMIT | Submitted | ቀረበ | History action | draft |
+| change.audit.APPROVE | Approved | ጸደቀ | History action | draft |
+| change.audit.REJECT | Rejected | ውድቅ ተደረገ | History action | draft |
+| change.audit.RETURN | Returned | ተመለሰ | History action | draft |
+| status.record.PENDING_APPROVAL | Pending approval | ማጽደቅ በመጠባበቅ ላይ | Settings record status | draft |
+| status.record.ACTIVE | Active | ንቁ | Settings record status | draft |
+| status.record.INACTIVE | Inactive | ንቁ ያልሆነ | Settings record status | draft |
+| common.cancel | Cancel | ሰርዝ | Dialog button | draft |
+| common.yes | Yes | አዎ | Boolean value | draft |
+| common.no | No | አይ | Boolean value | draft |
+| common.all | All | ሁሉም | Filter option | draft |
+| common.search | Search | ፈልግ | Search box | draft |
+| common.edit | Edit | አስተካክል | Action | draft |
+| common.retry | Try again | እንደገና ይሞክሩ | After a failed load | draft |
+| common.loadFailed | This could not be loaded. | ይህ ሊጫን አልቻለም። | Load error | draft |
+| settings.title | Settings | ቅንብሮች | Page title | draft |
+| settings.organisation | Organisation | ድርጅት | Settings section | draft |
+| settings.organisationDesc | Calendar, rounding, working days, taxes and reserves. | ቀን መቁጠሪያ፣ ማጠጋጋት፣ የሥራ ቀናት፣ ታክስ እና መጠባበቂያ። | Settings index | draft |
+| settings.branches | Branches | ቅርንጫፎች | Settings section | draft |
+| settings.branchesDesc | Branch offices and their managers. | የቅርንጫፍ ቢሮዎች እና ሥራ አስኪያጆቻቸው። | Settings index | draft |
+| settings.referenceLists | Reference lists | የማጣቀሻ ዝርዝሮች | Settings section | draft |
+| settings.referenceListsDesc | Member categories, document types, loan purposes and other lists. | የአባላት ምድቦች፣ የሰነድ ዓይነቶች፣ የብድር ዓላማዎች እና ሌሎች ዝርዝሮች። | Settings index | draft |
+| settings.holidays | Holidays | በዓላት | Settings section | draft |
+| settings.holidaysDesc | Public holidays and non-working days. | ሕዝባዊ በዓላት እና የሥራ ያልሆኑ ቀናት። | Settings index | draft |
+| settings.profile | SACCO details | የሳኮ ዝርዝሮች | Organisation page block | draft |
+| settings.profileNote | The platform administrator updates these details. | እነዚህን ዝርዝሮች የመድረኩ አስተዳዳሪ ያሻሽላል። | Organisation page | draft |
+| settings.sectionCalendar | Calendar and dates | ቀን መቁጠሪያ እና ቀናት | Organisation section | draft |
+| settings.sectionMoney | Money and interest | ገንዘብ እና ወለድ | Organisation section | draft |
+| settings.sectionTaxes | Taxes and reserves | ታክስ እና መጠባበቂያ | Organisation section | draft |
+| settings.sectionLanguage | Language | ቋንቋ | Organisation section | draft |
+| settings.notApplied | Leave empty if not applied | የማይተገበር ከሆነ ባዶ ይተዉት | Withholding tax hint | draft |
+| settings.workingDaysRequired | Choose at least one working day. | ቢያንስ አንድ የሥራ ቀን ይምረጡ። | Validation | draft |
+| settings.fiscalMonth | Month | ወር | Fiscal year start | draft |
+| settings.fiscalDay | Day | ቀን | Fiscal year start | draft |
+| settings.profileFields.legalName | Legal name | ሕጋዊ ስም | SACCO details | draft |
+| settings.profileFields.registrationNumber | Registration number | የምዝገባ ቁጥር | SACCO details | draft |
+| settings.profileFields.registeringAuthority | Registering authority | መዝጋቢ አካል | SACCO details | draft |
+| settings.profileFields.region | Region | ክልል | SACCO details | draft |
+| settings.profileFields.address | Address | አድራሻ | SACCO details | draft |
+| settings.profileFields.contactPhone | Phone | ስልክ | SACCO details | draft |
+| settings.profileFields.contactEmail | Email | ኢሜይል | SACCO details | draft |
+| settings.profileFields.status | Status | ሁኔታ | SACCO details | draft |
+| codes.registeringAuthority.FEDERAL | Federal | ፌዴራል | Registering authority | draft |
+| codes.registeringAuthority.REGIONAL | Regional | ክልላዊ | Registering authority | draft |
+| changeFields.TENANT_SETTINGS.displayCalendar | Display calendar | የማሳያ ቀን መቁጠሪያ | Organisation field | draft |
+| changeFields.TENANT_SETTINGS.fiscalYearStart | Fiscal year starts | የበጀት ዓመት መጀመሪያ | Organisation field | draft |
+| changeFields.TENANT_SETTINGS.scheduleCalendar | Repayment schedule calendar | የክፍያ መርሐ ግብር ቀን መቁጠሪያ | Organisation field | draft |
+| changeFields.TENANT_SETTINGS.pagumeRule | Pagume | ጳጉሜ | Organisation field (read-only) | draft |
+| changeFields.TENANT_SETTINGS.roundingMode | Rounding | ማጠጋጋት | Organisation field | draft |
+| changeFields.TENANT_SETTINGS.dayCountBasis | Day count basis | የቀን ቆጠራ መሠረት | Organisation field | draft |
+| changeFields.TENANT_SETTINGS.workingDays | Working days | የሥራ ቀናት | Organisation field | draft |
+| changeFields.TENANT_SETTINGS.holidayShiftRule | Due date on a holiday | በበዓል ቀን የሚውል የክፍያ ቀን | Organisation field | draft |
+| changeFields.TENANT_SETTINGS.accountingBasis | Accounting basis | የሂሳብ አያያዝ መሠረት | Organisation field | draft |
+| changeFields.TENANT_SETTINGS.defaultLanguage | Default language | ነባሪ ቋንቋ | Organisation field | draft |
+| changeFields.TENANT_SETTINGS.withholdingTaxOnInterest | Withholding tax on interest | በወለድ ላይ ተቀናሽ ግብር | Organisation field | draft |
+| changeFields.TENANT_SETTINGS.withholdingTaxOnDividend | Withholding tax on dividends | በትርፍ ድርሻ ላይ ተቀናሽ ግብር | Organisation field | draft |
+| changeFields.TENANT_SETTINGS.statutoryReserveRate | Statutory reserve | ሕጋዊ መጠባበቂያ | Organisation field | draft |
+| changeFields.TENANT_SETTINGS.loanableFundsCapRate | Loanable funds limit | ለብድር የሚውል ገንዘብ ገደብ | Organisation field | draft |
+| changeFields.TENANT_SETTINGS.baseCurrency | Currency | ገንዘብ | Organisation field (read-only) | draft |
+| changeFields.TENANT_SETTINGS.currencyDecimals | Decimal places | የአስርዮሽ ቦታዎች | Organisation field (read-only) | draft |
+| codes.displayCalendar.ETHIOPIAN | Ethiopian | ኢትዮጵያ | Calendar option | draft |
+| codes.displayCalendar.GREGORIAN | Gregorian | ግሪጎሪያን | Calendar option | draft |
+| codes.scheduleCalendar.ETHIOPIAN | Ethiopian | ኢትዮጵያ | Calendar option | draft |
+| codes.scheduleCalendar.GREGORIAN | Gregorian | ግሪጎሪያን | Calendar option | draft |
+| codes.pagumeRule.SKIP_PAGUME | Pagume never holds a due date | ጳጉሜ የክፍያ ቀን አይሆንም | docs/03 §6 | draft |
+| codes.roundingMode.HALF_UP | Half up (0.005 rounds up) | ግማሽ ወደ ላይ (0.005 ወደ ላይ) | Rounding option | draft |
+| codes.roundingMode.HALF_EVEN | Half to even | ግማሽ ወደ ጥንድ ቁጥር | Rounding option | draft |
+| codes.dayCountBasis.ACTUAL_365 | Actual/365 | ትክክለኛ/365 | Day count option | draft |
+| codes.dayCountBasis.ACTUAL_360 | Actual/360 | ትክክለኛ/360 | Day count option | draft |
+| codes.dayCountBasis.THIRTY_360 | 30/360 | 30/360 (ወር 30 ቀን) | Day count option | draft |
+| codes.holidayShiftRule.NEXT_WORKING_DAY | Move to the next working day | ወደ ቀጣዩ የሥራ ቀን ይዛወራል | Holiday rule option | draft |
+| codes.holidayShiftRule.PREVIOUS_WORKING_DAY | Move to the previous working day | ወደ ቀዳሚው የሥራ ቀን ይዛወራል | Holiday rule option | draft |
+| codes.holidayShiftRule.NO_SHIFT | Keep the date | ቀኑ አይለወጥም | Holiday rule option | draft |
+| codes.accountingBasis.ACCRUAL | Accrual | በተጠራቀመ መሠረት | Accounting option | draft |
+| codes.accountingBasis.CASH | Cash | በጥሬ ገንዘብ መሠረት | Accounting option | draft |
+| codes.defaultLanguage.am | Amharic | አማርኛ | Language option | draft |
+| codes.defaultLanguage.en | English | እንግሊዝኛ | Language option | draft |
+| branches.new | New branch | አዲስ ቅርንጫፍ | Button | draft |
+| branches.editTitle | Edit branch | ቅርንጫፍ አስተካክል | Form title | draft |
+| branches.activate | Activate | አንቃ | Action | draft |
+| branches.deactivate | Deactivate | አቦዝን | Action | draft |
+| branches.confirmActivate | Activate this branch? | ይህ ቅርንጫፍ ይንቃ? | Dialog | draft |
+| branches.confirmDeactivate | Deactivate this branch? | ይህ ቅርንጫፍ ይቦዝን? | Dialog | draft |
+| branches.codeLocked | This code is in use and can't change. | ይህ ኮድ በጥቅም ላይ ስለሆነ መለወጥ አይቻልም። | Form hint | draft |
+| branches.search | Search branches | ቅርንጫፎችን ፈልግ | Search box | draft |
+| branches.empty | No branches match. | የሚዛመድ ቅርንጫፍ የለም። | Empty list | draft |
+| branches.details | Details | ዝርዝሮች | Record section | draft |
+| branches.choose | Choose… | ይምረጡ… | Empty select | draft |
+| changeFields.BRANCH.code | Code | ኮድ | Branch field | draft |
+| changeFields.BRANCH.nameEn | Name (English) | ስም (እንግሊዝኛ) | Branch field | draft |
+| changeFields.BRANCH.nameAm | Name (Amharic) | ስም (አማርኛ) | Branch field | draft |
+| changeFields.BRANCH.regionId | Region | ክልል | Branch field | draft |
+| changeFields.BRANCH.zoneId | Zone or sub-city | ዞን ወይም ክፍለ ከተማ | Branch field | draft |
+| changeFields.BRANCH.woredaId | Woreda | ወረዳ | Branch field | draft |
+| changeFields.BRANCH.kebele | Kebele | ቀበሌ | Branch field | draft |
+| changeFields.BRANCH.phone | Phone | ስልክ | Branch field | draft |
+| changeFields.BRANCH.managerId | Manager | ሥራ አስኪያጅ | Branch field | draft |
+| changeFields.BRANCH.status | Status | ሁኔታ | Branch field | draft |
+| references.list.MEMBER_CATEGORY | Member categories | የአባላት ምድቦች | Reference list | draft |
+| references.list.KYC_DOCUMENT_TYPE | KYC document types | የማንነት ማረጋገጫ ሰነድ ዓይነቶች | Reference list | draft |
+| references.list.RELATIONSHIP_TYPE | Relationship types | የዝምድና ዓይነቶች | Reference list | draft |
+| references.list.OCCUPATION | Occupations | ሙያዎች | Reference list | draft |
+| references.list.LOAN_PURPOSE | Loan purposes | የብድር ዓላማዎች | Reference list | draft |
+| references.list.COLLATERAL_TYPE | Collateral types | የመያዣ ዓይነቶች | Reference list | draft |
+| references.list.EXIT_REASON | Exit reasons | የመልቀቂያ ምክንያቶች | Reference list | draft |
+| references.list.REJECTION_REASON | Rejection reasons | ውድቅ የማድረጊያ ምክንያቶች | Reference list | draft |
+| references.list.REVERSAL_REASON | Reversal reasons | የመሰረዣ ምክንያቶች | Reference list | draft |
+| references.list.HOLD_REASON | Hold reasons | የእገዳ ምክንያቶች | Reference list | draft |
+| references.add | Add item | ንጥል አክል | Button | draft |
+| references.addTitle | New item | አዲስ ንጥል | Dialog title | draft |
+| references.editTitle | Edit item | ንጥል አስተካክል | Dialog title | draft |
+| references.empty | This list has no items yet. | ይህ ዝርዝር እስካሁን ንጥል የለውም። | Empty list | draft |
+| references.confirmActivate | Activate this item? | ይህ ንጥል ይንቃ? | Dialog | draft |
+| references.confirmDeactivate | Deactivate this item? | ይህ ንጥል ይቦዝን? | Dialog | draft |
+| changeFields.REFERENCE_ITEM.code | Code | ኮድ | Item field | draft |
+| changeFields.REFERENCE_ITEM.nameEn | Name (English) | ስም (እንግሊዝኛ) | Item field | draft |
+| changeFields.REFERENCE_ITEM.nameAm | Name (Amharic) | ስም (አማርኛ) | Item field | draft |
+| changeFields.REFERENCE_ITEM.sortOrder | Order | ቅደም ተከተል | Item field | draft |
+| changeFields.REFERENCE_ITEM.isMandatory | Mandatory | ግዴታ | KYC document types | draft |
+| changeFields.REFERENCE_ITEM.hasExpiry | Has an expiry date | የማብቂያ ቀን አለው | KYC document types | draft |
+| changeFields.REFERENCE_ITEM.defaultHaircutRate | Default haircut | ነባሪ የዋጋ ቅናሽ | Collateral types | draft |
+| changeFields.REFERENCE_ITEM.status | Status | ሁኔታ | Item field | draft |
+| holidays.add | Add holiday | በዓል አክል | Button | draft |
+| holidays.addTitle | New holiday | አዲስ በዓል | Dialog title | draft |
+| holidays.editTitle | Edit holiday | በዓል አስተካክል | Dialog title | draft |
+| holidays.remove | Remove | አስወግድ | Action | draft |
+| holidays.confirmRemove | Remove this holiday? | ይህ በዓል ይወገድ? | Dialog | draft |
+| holidays.year | Year | ዓመት | Year switcher | draft |
+| holidays.previousYear | Previous year | ያለፈው ዓመት | Year switcher | draft |
+| holidays.nextYear | Next year | የሚቀጥለው ዓመት | Year switcher | draft |
+| holidays.empty | No holidays in this year. | በዚህ ዓመት በዓል የለም። | Empty list | draft |
+| holidays.ruleNote | Due dates on a holiday or non-working day: {rule}. Working days: {days}. | በበዓል ወይም በሥራ ያልሆነ ቀን የሚውሉ የክፍያ ቀናት፦ {rule}። የሥራ ቀናት፦ {days}። | Holidays page note | draft |
+| holidays.changeRule | Change in organisation settings | በድርጅት ቅንብሮች ይቀይሩ | Link | draft |
+| changeFields.HOLIDAY.date | Date | ቀን | Holiday field | draft |
+| changeFields.HOLIDAY.nameEn | Name (English) | ስም (እንግሊዝኛ) | Holiday field | draft |
+| changeFields.HOLIDAY.nameAm | Name (Amharic) | ስም (አማርኛ) | Holiday field | draft |
+| changeFields.HOLIDAY.recurrence | Repeats | ይደገማል | Holiday field | draft |
+| codes.recurrence.NONE | Does not repeat | አይደገምም | Holiday option | draft |
+| codes.recurrence.YEARLY_ETHIOPIAN | Every year on the same Ethiopian date | በየዓመቱ በተመሳሳይ የኢትዮጵያ ቀን | Holiday option | draft |
+| codes.recurrence.YEARLY_GREGORIAN | Every year on the same Gregorian date | በየዓመቱ በተመሳሳይ የግሪጎሪያን ቀን | Holiday option | draft |
+| problems.APR_SELF_APPROVAL | You can't approve your own change. | የራስዎን ለውጥ ማጽደቅ አይችሉም። | API error | draft |
+| problems.APR_ALREADY_DECIDED | Someone else has already decided this request. | ይህ ጥያቄ በሌላ ሰው ተወስኗል። | API error | draft |
+| problems.APR_COMMENT_REQUIRED | A reason is required. | ምክንያት ያስፈልጋል። | API error, validation | draft |
+| problems.MD_CHANGE_PENDING | A change is already waiting for approval. | ለውጥ ቀደም ሲል ማጽደቅ እየጠበቀ ነው። | API error | draft |
+| problems.MD_CODE_LOCKED | This code is in use and can't change. | ይህ ኮድ በጥቅም ላይ ስለሆነ መለወጥ አይቻልም። | API error | draft |
+| problems.BR_CODE_TAKEN | Another branch already uses this code. | ይህን ኮድ ሌላ ቅርንጫፍ ይጠቀምበታል። | API error | draft |
+| problems.REF_CODE_TAKEN | Another item in this list already uses this code. | ይህን ኮድ በዚህ ዝርዝር ውስጥ ሌላ ንጥል ይጠቀምበታል። | API error | draft |
+| problems.REF_FIELD_NOT_ALLOWED | This field doesn't apply to this list. | ይህ መስክ ለዚህ ዝርዝር አይሠራም። | API error | draft |
+| problems.HOL_DATE_TAKEN | There is already a holiday on this date. | በዚህ ቀን ቀደም ሲል በዓል አለ። | API error | draft |
+| problems.HOL_RANGE_TOO_LONG | Choose a period of one year or less. | አንድ ዓመት ወይም ከዚያ ያነሰ ጊዜ ይምረጡ። | API error | draft |
+| problems.PRECONDITION_REQUIRED | Reload the page and try again. | ገጹን እንደገና ጭነው ይሞክሩ። | API error | draft |
+| problems.VALIDATION_FAILED | Check the highlighted fields. | ምልክት የተደረገባቸውን መስኮች ያረጋግጡ። | API error, validation | draft |
+| problems.required | Required | ያስፈልጋል | Field validation | draft |
+| problems.invalidCode | Use capital letters, digits and hyphens. | ትላልቅ ፊደላትን፣ አሃዞችን እና ሰረዝን ይጠቀሙ። | Code field validation | draft |
+| problems.invalidPhone | Enter 9 to 13 digits, optionally starting with +. | ከ9 እስከ 13 አሃዞች ያስገቡ፤ በ+ መጀመር ይችላል። | Phone validation | draft |
+| problems.rateRange | Enter a value from 0 to 100%. | ከ0 እስከ 100% ያለ ዋጋ ያስገቡ። | Rate validation | draft |

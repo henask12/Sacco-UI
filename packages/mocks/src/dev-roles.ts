@@ -18,7 +18,7 @@ export const DEV_ROLES: readonly DevRole[] = [
 
 /** Sample permissions per role. No role holds both halves of a segregation-of-duties pair. */
 export const DEV_ROLE_PERMISSIONS: Record<DevRole, PermissionCode[]> = {
-  TENANT_ADMIN: ["settings.view", "iam.users.create", "approvals.view", "reports.view"],
+  TENANT_ADMIN: ["settings.view", "settings.edit", "iam.users.create", "approvals.view", "audit.view", "reports.view"],
   MANAGER: [
     "members.view",
     "savings.view",
@@ -32,8 +32,9 @@ export const DEV_ROLE_PERMISSIONS: Record<DevRole, PermissionCode[]> = {
     "reports.view",
     "approvals.view",
     "settings.view",
+    "audit.view",
   ],
-  MASTER_DATA_OFFICER: ["settings.view", "masterdata.edit", "savings.view", "loans.view"],
+  MASTER_DATA_OFFICER: ["settings.view", "masterdata.edit", "savings.view", "loans.view", "approvals.view"],
   LOAN_OFFICER: ["members.view", "members.create", "savings.view", "loans.view", "loans.apply", "guarantees.view"],
   CREDIT_COMMITTEE: ["members.view", "loans.view", "loans.approve", "guarantees.view", "approvals.view"],
   TELLER: ["members.view", "savings.view", "savings.deposit", "savings.withdraw", "loans.view", "teller.session"],
@@ -48,6 +49,7 @@ export const DEV_ROLE_PERMISSIONS: Record<DevRole, PermissionCode[]> = {
     "reports.view",
     "approvals.view",
     "settings.view",
+    "audit.view",
   ],
   EMPLOYER_LIAISON: ["payroll.view"],
   NO_ACCESS: [],
